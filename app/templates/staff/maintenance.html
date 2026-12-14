@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Tickets (MT){% endblock %}
+{% block page_title %}Maintenance Tickets (MT){% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Repair work</h2><p style="font-size:.8rem;color:var(--muted);">Create and manage leaking tap, electrical, plumbing, and other repair jobs</p></div></div>
+{% if has_permission(current_user, 'CREATE_MAINTENANCE_TICKETS') %}<details class="card" id="add-repair-work" open style="margin-bottom:1rem;">
+  <summary style="font-weight:700;cursor:pointer;">＋ Add repair work</summary>
+  <form method="post" action="{{ url_for('staff.maintenance_add') }}" class="form-grid" style="margin-top:1rem;">
+    <div class="field"><label>Repair reference</label><input value="{{ ticket_number }}" readonly></div>
+    <div class="field"><label>Area</label><input name="area" maxlength="255" required placeholder="e.g. Ground floor corridor, east entrance"></div>
+    <div class="field"><label>Repair type</label><input name="category" maxlength="100" required placeholder="e.g. Leaking tap, electrical fault"></div>
+    <div class="field"><label>Priority</label><select name="priority"><option value="LOW">Low</option><option value="MEDIUM" selected>Medium</option><option value="HIGH">High</option><option value="URGENT">Urgent</option></select></div>
+    <div class="field"><label>Target date</label><input type="date" name="due_date"></div>
+    <div class="field" style="grid-column:1/-1;"><label>Work details</label><textarea name="description" rows="3" maxlength="1000" required placeholder="Describe the fault and work required"></textarea></div>
+    <div class="form-actions"><button class="btn" type="submit">Create repair record</button></div>
+    <p class="muted" style="grid-column:1/-1;margin:0;font-size:.8rem;">The new job will be assigned to you and the manager and shop owner will be notified.</p>
+  </form>
+</details>{% endif %}
+<div class="table-wrap"><table><thead><tr><th>Ticket / Area</th><th>Requester</th><th>Priority / Due</th><th>Status / History</th><th>Attachments</th><th>Update</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td><b>{{ r.ticket_number }}</b><small style="display:block;color:var(--muted);">{{ r.location if r.location else r.shop_number }} · {{ r.category or 'Maintenance' }}</small></td><td>{{ r.requester }}</td>
+    <td><span class="badge badge-{{ 'warn' if r.priority in ('HIGH','URGENT') else 'info' }}">{{ r.priority }}</span><small style="display:block;">Due {{ r.due_date or 'not set' }}</small></td>
+    <td><span class="badge badge-{% if r.status=='COMPLETED' %}ok{% else %}warn{% endif %}">{{ r.status|replace('_',' ')|title }}</span><details><summary>History ({{ r.history|length }})</summary>{% for event in r.history %}<small style="display:block;padding:4px 0;">{{ event.created_at }} · {{ event.from_status or 'Created' }} → {{ event.to_status }} · {{ event.full_name or 'System' }}{% if event.note %} · {{ event.note }}{% endif %}</small>{% endfor %}</details></td>
+    <td>{% for file in r.attachments %}<a style="display:block;font-size:.8rem;" href="{{ url_for('manager.maintenance_attachment_download',attachment_id=file.id) }}">{{ file.file_name }}</a>{% endfor %}<form method="post" enctype="multipart/form-data" action="{{ url_for('manager.maintenance_attachment_add',ticket_id=r.id) }}" style="margin-top:6px;"><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" required><button class="btn btn-sm btn-outline" type="submit">Upload</button></form></td>
+    <td><form method="post" action="{{ url_for('staff.maintenance_update',tid=r.id) }}"><select name="status">{% for status in ['ASSIGNED','IN_PROGRESS','ON_HOLD','COMPLETED'] %}<option value="{{ status }}" {% if r.status==status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select><input name="resolution_notes" value="{{ r.resolution_notes or '' }}" maxlength="1000" placeholder="Update note"><button class="btn btn-sm" type="submit">Save</button></form></td>
+  </tr>{% else %}<tr><td colspan="6" class="empty">No assigned tickets.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

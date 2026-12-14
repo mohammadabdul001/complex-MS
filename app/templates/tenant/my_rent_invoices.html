@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}My Rent Invoices{% endblock %}
+{% block page_title %}My Rent Invoices{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>My Rent Invoices</h2><p style="font-size:0.8rem;color:var(--muted);">Your shop rent bills</p></div><a class="btn btn-outline" href="{{ url_for('tenant.my_shop_payment_info') }}">Payment history</a></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Invoice #</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Period</th><th>Receipt</th></tr></thead>
+  <tbody>{% for r in rows %}
+    <tr><td><b>{{ r.invoice_number }}</b></td><td>₹{{ r.amount }}</td><td>{{ r.due_date }}</td><td><span class="badge badge-{% if r.status=='PAID'%}ok{% else %}warn{% endif %}">{{ r.status }}</span></td><td>{{ r.period_start }} to {{ r.period_end }}</td><td>{% if r.paid_amount > 0 %}<a class="btn btn-sm btn-outline" href="{{ url_for('manager.invoice_receipt',invoice_id=r.id) }}">Download receipt</a>{% else %}<span class="muted">—</span>{% endif %}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty">No rent invoices.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

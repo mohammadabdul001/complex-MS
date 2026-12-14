@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Accounting{% endblock %}
+{% block page_title %}Accounting{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Accounting</h2><p style="font-size:.8rem;color:var(--muted);">Chart of accounts and balanced journal entries</p></div></div>
+
+<form method="get" class="card form-grid" style="margin-bottom:1rem;align-items:end;">
+  <div class="field"><label for="account-q">Search transactions</label><input id="account-q" name="q" value="{{ search }}" placeholder="Transaction, reference, description, account"></div>
+  <div class="field"><label for="account-start">From</label><input id="account-start" type="date" name="start" value="{{ start_date }}"></div>
+  <div class="field"><label for="account-end">To</label><input id="account-end" type="date" name="end" value="{{ end_date }}"></div>
+  <div class="field"><label for="account-status">Status</label><select id="account-status" name="status"><option value="">All statuses</option>{% for value in ['POSTED','DRAFT','VOIDED'] %}<option value="{{ value }}" {% if status==value %}selected{% endif %}>{{ value|title }}</option>{% endfor %}</select></div>
+  <div style="display:flex;gap:8px;"><button class="btn btn-sm" type="submit">Filter</button><a class="btn btn-sm btn-outline" href="{{ url_for('manager.accounting') }}">Clear</a></div>
+</form>
+
+{% if can_post %}
+<details class="card" open style="margin-bottom:1rem;">
+  <summary style="font-weight:700;cursor:pointer;">New journal transaction</summary>
+  <p style="font-size:.83rem;color:var(--muted);margin:.65rem 0 1rem;">Add at least two lines. Total Debits must equal total Credits before the transaction can be posted.</p>
+  <form method="post" action="{{ url_for('manager.accounting_transaction_add') }}" id="journal-form">
+    <div class="form-grid" style="margin-bottom:1rem;">
+      <div class="field"><label for="transaction-date">Date</label><input id="transaction-date" type="date" name="transaction_date" value="{{ today }}" required></div>
+      <div class="field"><label for="transaction-reference">Reference</label><input id="transaction-reference" name="reference" maxlength="255" placeholder="Optional reference"></div>
+      <div class="field" style="grid-column:1/-1;"><label for="transaction-description">Description</label><input id="transaction-description" name="description" maxlength="1000" required placeholder="Reason for this transaction"></div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>Account</th><th>Entry type</th><th>Amount (₹)</th><th>Line description</th><th></th></tr></thead>
+      <tbody id="journal-lines">
+        {% for index in range(2) %}<tr class="journal-line">
+          <td><select name="account_id" required aria-label="Account"><option value="">Select account</option>{% for a in rows if a.is_active %}<option value="{{ a.id }}">{{ a.account_code }} · {{ a.name }}</option>{% endfor %}</select></td>
+          <td><select name="entry_type" required aria-label="Debit or Credit"><option value="DEBIT" {% if index == 0 %}selected{% endif %}>Debit</option><option value="CREDIT" {% if index == 1 %}selected{% endif %}>Credit</option></select></td>
+          <td><input type="number" name="amount" min="0.01" step="0.01" required aria-label="Amount"></td>
+          <td><input name="line_description" maxlength="500" aria-label="Line description" placeholder="Optional"></td>
+          <td><button type="button" class="btn btn-sm btn-outline remove-journal-line" aria-label="Remove line" disabled>Remove</button></td>
+        </tr>{% endfor %}
+      </tbody>
+    </table></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;">
+      <button type="button" class="btn btn-outline" id="add-journal-line">＋ Add line</button>
+      <div style="display:flex;gap:16px;font-size:.88rem;font-weight:700;">
+        <span>Debits: ₹<span id="debit-total">0.00</span></span><span>Credits: ₹<span id="credit-total">0.00</span></span><span id="balance-status" aria-live="polite" style="color:var(--muted);">Enter amounts</span>
+      </div>
+      <button type="submit" class="btn" id="post-journal" disabled>Post transaction</button>
+    </div>
+  </form>
+</details>
+{% endif %}
+
+<section class="card" style="margin-bottom:1rem;">
+  <h3 style="margin-top:0;">Recent journal transactions</h3>
+  <div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Date</th><th>Description</th><th>Debit</th><th>Credit</th><th>Status</th></tr></thead><tbody>
+    {% for tx in transactions %}<tr>
+      <td><b>{{ tx.transaction_number }}</b>{% if tx.reference %}<small style="display:block;color:var(--muted);">Ref: {{ tx.reference }}</small>{% endif %}</td>
+      <td>{{ tx.date }}</td><td>{{ tx.description }}</td><td>₹{{ "%.2f"|format(tx.debit_total) }}</td><td>₹{{ "%.2f"|format(tx.credit_total) }}</td>
+      <td><details><summary><span class="badge badge-{% if tx.status == 'POSTED' %}ok{% else %}warn{% endif %}">{{ tx.status }}</span></summary><div style="min-width:260px;padding:.5rem 0;">{% for line in tx.lines %}<div style="display:flex;justify-content:space-between;gap:14px;padding:4px 0;border-bottom:1px solid var(--border,#e8edf2);"><span>{{ line.account_code }} · {{ line.account_name }}</span><b>{% if line.debit %}Dr ₹{{ "%.2f"|format(line.debit) }}{% else %}Cr ₹{{ "%.2f"|format(line.credit) }}{% endif %}</b></div>{% endfor %}</div></details></td>
+    </tr>{% else %}<tr><td colspan="6" class="empty">No journal transactions have been posted.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+{% if can_post %}<section class="card" style="margin-bottom:1rem;">
+  <h3 style="margin-top:0;">Close an accounting month</h3>
+  <p style="font-size:.82rem;color:var(--muted);">Closing locks that month against new journal entries. Only completed months can be closed.</p>
+  <form method="post" action="{{ url_for('manager.accounting_period_close') }}" style="display:flex;align-items:end;gap:10px;flex-wrap:wrap;">
+    <div class="field"><label for="close-period">Accounting month</label><input id="close-period" type="month" name="period" max="{{ last_completed_month }}" required></div>
+    <div class="field"><label for="close-note">Note</label><input id="close-note" name="note" maxlength="500" placeholder="Optional close note"></div>
+    <button class="btn" type="submit">Close month</button>
+  </form>
+  {% if periods %}<div class="table-wrap" style="margin-top:1rem;"><table><thead><tr><th>Closed period</th><th>Closed by</th><th>Closed at</th><th>Note</th></tr></thead><tbody>{% for period in periods %}<tr><td>{{ period.period_start }} to {{ period.period_end }}</td><td>{{ period.closed_by_name }}</td><td>{{ period.closed_at }}</td><td>{{ period.note or '—' }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+</section>{% endif %}
+
+<section class="card" style="margin-bottom:1rem;">
+  <h3 style="margin-top:0;">Accounting audit trail</h3>
+  <div class="table-wrap"><table><thead><tr><th>When</th><th>Action</th><th>User</th><th>Details</th></tr></thead><tbody>
+    {% for event in audits %}<tr><td>{{ event.created_at }}</td><td>{{ event.action|replace('_',' ')|title }}</td><td>{{ event.full_name or 'System' }}</td><td>{{ event.new_value or event.previous_value or '—' }}</td></tr>
+    {% else %}<tr><td colspan="4" class="empty">No accounting events recorded.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section class="card">
+  <h3 style="margin-top:0;">Chart of accounts</h3>
+  <div class="table-wrap"><table><thead><tr><th>Account code</th><th>Name</th><th>Account type</th><th>Balance</th><th>Active</th></tr></thead><tbody>
+    {% for a in rows %}<tr><td><b>{{ a.account_code }}</b></td><td>{{ a.name }}</td><td>{{ a.type|title }}</td><td>₹{{ "%.2f"|format(a.balance) }}</td><td><span class="badge badge-{% if a.is_active %}ok{% else %}warn{% endif %}">{{ 'Active' if a.is_active else 'Inactive' }}</span></td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No accounts.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if can_post %}<script>
+(()=>{
+  const body=document.getElementById('journal-lines'),add=document.getElementById('add-journal-line'),form=document.getElementById('journal-form');
+  const update=()=>{
+    const lines=[...body.querySelectorAll('.journal-line')];let debit=0,credit=0;
+    lines.forEach(line=>{const amount=parseFloat(line.querySelector('[name=amount]').value)||0;const type=line.querySelector('[name=entry_type]').value;if(type==='DEBIT')debit+=amount;else credit+=amount;line.querySelector('.remove-journal-line').disabled=lines.length<=2});
+    const balanced=lines.length>=2&&debit>0&&Math.abs(debit-credit)<0.005;
+    document.getElementById('debit-total').textContent=debit.toFixed(2);document.getElementById('credit-total').textContent=credit.toFixed(2);
+    const status=document.getElementById('balance-status');status.textContent=balanced?'Balanced':(debit||credit?'Not balanced':'Enter amounts');status.style.color=balanced?'var(--success)':(debit||credit?'var(--danger)':'var(--muted)');
+    document.getElementById('post-journal').disabled=!balanced||!form.checkValidity();
+  };
+  add.addEventListener('click',()=>{const row=body.querySelector('.journal-line').cloneNode(true);row.querySelectorAll('input').forEach(input=>input.value='');row.querySelectorAll('select').forEach(select=>select.selectedIndex=0);body.appendChild(row);update()});
+  body.addEventListener('click',event=>{if(event.target.classList.contains('remove-journal-line')&&body.querySelectorAll('.journal-line').length>2){event.target.closest('.journal-line').remove();update()}});
+  form.addEventListener('input',update);form.addEventListener('change',update);form.addEventListener('submit',event=>{update();if(!form.checkValidity()||document.getElementById('post-journal').disabled){event.preventDefault();form.reportValidity()}});update();
+})();
+</script>{% endif %}
+{% endblock %}

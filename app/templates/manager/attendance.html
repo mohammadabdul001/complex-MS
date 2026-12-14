@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Attendance</h2><p style="font-size:0.8rem;color:var(--muted);">Staff check-in / check-out records</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Employee</th><th>Number</th><th>Date</th><th>Status</th><th>Check In</th><th>Check Out</th><th>Hours</th></tr></thead>
+    <tbody>
+      {% for a in rows %}
+      <tr>
+        <td><b>{{ a.full_name }}</b></td>
+        <td>{{ a.employee_number }}</td>
+        <td>{{ a.date }}</td>
+        <td><span class="badge badge-{% if a.status=='PRESENT'%}ok{% else %}warn{% endif %}">{{ a.status }}</span></td>
+        <td>{{ a.check_in or '—' }}</td>
+        <td>{{ a.check_out or '—' }}</td>
+        <td>{{ a.working_hours or '—' }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No attendance records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

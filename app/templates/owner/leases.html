@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Leases{% endblock %}
+{% block page_title %}Lease Agreements{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Lease Agreements</h2><p style="font-size:0.8rem;color:var(--muted);">Your lease agreements</p></div>
+  
+</div>
+{% if has_permission(current_user, 'LEASE_AGREEMENTS') %}
+<details class="card inline-add" id="new-lease"><summary>Create a lease agreement</summary>
+  {% if shops and tenants %}
+  <form method="POST" action="{{ url_for('owner.lease_add') }}" class="form-grid">
+    <div class="field"><label>Agreement number</label><input value="{{ agreement_number }}" readonly></div>
+    <div class="field"><label>Status</label><select name="status"><option value="DRAFT">Draft</option><option value="ACTIVE">Active</option></select></div>
+    <div class="field"><label>Shop</label><select name="shop_id" required><option value="">Select a shop</option>{% for shop in shops %}<option value="{{ shop.id }}">{{ shop.shop_number }} — {{ shop.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Tenant</label><select name="tenant_id" required><option value="">Select a tenant</option>{% for tenant in tenants %}<option value="{{ tenant.id }}">{{ tenant.full_name }} — {{ tenant.email }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Start date</label><input name="start_date" type="date" required></div>
+    <div class="field"><label>End date</label><input name="end_date" type="date" required></div>
+    <div class="field"><label>Monthly rent (₹)</label><input name="monthly_rent" type="number" min="0.01" step="0.01" required></div>
+    <div class="field"><label>Security deposit (₹)</label><input name="deposit" type="number" min="0" step="0.01" value="0" required></div>
+    <div class="field"><label>Payment terms</label><input name="payment_terms" maxlength="255" placeholder="e.g. Monthly in advance"></div>
+    <div class="field"><label>Renewal conditions</label><input name="renewal_conditions" maxlength="255"></div>
+    <div class="form-actions"><button class="btn" type="submit">Create Lease</button><button class="btn btn-outline" type="reset">Clear</button></div>
+  </form>
+  {% else %}
+  <div class="empty" style="padding:1rem;text-align:left;">
+    <h3 style="margin-top:0;">Details needed before creating a lease</h3>
+    <p>Available shops linked to your owner account: <b>{{ shops|length }}</b>. Eligible active tenants: <b>{{ tenants|length }}</b>.</p>
+    {% if not shops %}<p>No active shop is linked to your owner account. Ask the manager to assign a shop, then check <a href="{{ url_for('owner.all_shops') }}">Shops</a>.</p>{% endif %}
+    {% if not tenants %}<p>No eligible active tenant is available. The tenant account must be active, and the tenant must not be assigned to another shop. Pending tenant accounts need manager approval. See <a href="{{ url_for('owner.tenants') }}">Tenants</a>.</p>{% endif %}
+  </div>
+  {% endif %}
+</details>
+{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Agreement #</th><th>Shop</th><th>Tenant</th><th>Start</th><th>End</th><th>Monthly Rent</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td><b>{{ r.agreement_number }}</b></td><td>{{ r.shop_number }}</td><td>{{ r.tenant_name }}</td><td>{{ r.start_date }}</td><td>{{ r.end_date }}</td><td>₹{{ r.monthly_rent }}</td><td><span class="badge badge-{% if r.status=='ACTIVE'%}ok{% else %}warn{% endif %}">{{ r.status }}</span></td></tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No leases.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>if(location.hash==='#new-lease')document.getElementById('new-lease')?.setAttribute('open','');</script>
+{% endblock %}

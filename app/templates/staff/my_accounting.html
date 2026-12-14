@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}My Accounting{% endblock %}
+{% block page_title %}My Accounting{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>My Accounting Entries</h2><p style="font-size:.8rem;color:var(--muted);">Posted journal lines created by your account</p></div></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Transaction</th><th>Date</th><th>Account</th><th>Debit</th><th>Credit</th><th>Description</th></tr></thead>
+  <tbody>{% for r in rows %}<tr>
+    <td><b>{{ r.transaction_number }}</b><small style="display:block;color:var(--muted);">{{ r.reference or '' }}</small></td>
+    <td>{{ r.date }}</td><td>{{ r.account_code }} · {{ r.account_name }}</td>
+    <td>₹{{ "%.2f"|format(r.debit) }}</td><td>₹{{ "%.2f"|format(r.credit) }}</td><td>{{ r.line_description or r.description }}</td>
+  </tr>{% else %}<tr><td colspan="6" class="empty">No accounting entries created by your account.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

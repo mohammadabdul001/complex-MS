@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block page_title %}Staff and Employees{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Staff and Employees</h2><p style="font-size:0.8rem;color:var(--muted);">Staff directory</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Employee #</th><th>Designation</th><th>Department</th><th>Base Salary</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td><b>{{ r.full_name }}</b></td><td>{{ r.employee_number }}</td><td>{{ r.designation or '—' }}</td><td>{{ r.department or '—' }}</td><td>₹{{ r.base_salary or '—' }}</td></tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No staff.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

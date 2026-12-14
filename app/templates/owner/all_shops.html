@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}All Shops{% endblock %}
+{% block page_title %}All Shops{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>All Shops</h2><p style="font-size:0.8rem;color:var(--muted);">View all shops in the complex</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Shop #</th><th>Name</th><th>Floor</th><th>Status</th><th>Monthly Rent</th><th>Deposit</th></tr></thead>
+    <tbody>
+      {% for s in shops %}
+      <tr><td><b>{{ s.shop_number }}</b></td><td>{{ s.name }}</td><td>{{ s.floor }}</td><td><span class="badge badge-{% if s.status=='OCCUPIED'%}ok{% else %}warn{% endif %}">{{ s.status }}</span></td><td>₹{{ s.monthly_rent }}</td><td>₹{{ s.security_deposit }}</td></tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No shops.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

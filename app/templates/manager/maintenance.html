@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Maintenance{% endblock %}
+{% block page_title %}Maintenance{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Maintenance Tickets</h2><p style="font-size:0.8rem;color:var(--muted);">Track operational issues and work orders</p></div>
+</div>
+{% if has_permission(current_user, 'CREATE_MAINTENANCE_TICKETS') %}
+<details class="card ticket-create" id="new-ticket">
+  <summary class="ticket-create-summary">Create a maintenance ticket</summary>
+  {% if shops %}
+  <form method="POST" action="{{ url_for('manager.maintenance_add') }}" class="form-grid ticket-create-form">
+    <div class="field"><label for="ticket-number">Ticket Number</label><input id="ticket-number" value="{{ ticket_number }}" readonly></div>
+    <div class="field"><label for="ticket-shop">Shop</label><select id="ticket-shop" name="shop_id" required><option value="">Select a shop</option>{% for shop in shops %}<option value="{{ shop.id }}">{{ shop.shop_number }} - {{ shop.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="ticket-assignee">Assigned Staff</label><select id="ticket-assignee" name="assignee_id"><option value="">Unassigned</option>{% for member in staff %}<option value="{{ member.id }}">{{ member.full_name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="ticket-category">Repair type</label><input id="ticket-category" name="category" placeholder="e.g. Leaking tap, electrical fault"></div>
+    <div class="field"><label for="ticket-priority">Priority</label><select id="ticket-priority" name="priority"><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="URGENT">Urgent</option><option value="LOW">Low</option></select></div>
+    <div class="field"><label for="ticket-due">Due date</label><input id="ticket-due" name="due_date" type="date"></div>
+    <div class="field ticket-description"><label for="ticket-description">Description</label><textarea id="ticket-description" name="description" rows="3" required></textarea></div>
+    <div class="form-actions"><button class="btn" type="submit">Create Ticket</button><button class="btn btn-outline" type="reset">Clear</button></div>
+  </form>
+  {% else %}
+  <p class="empty">Add a shop before creating a maintenance ticket.</p>
+  {% endif %}
+</details>
+{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Ticket</th><th>Shop / Requester</th><th>Assignment</th><th>Priority / Due</th><th>Status / History</th><th>Attachments</th></tr></thead>
+    <tbody>
+      {% for ticket in rows %}
+      <tr>
+        <td><b>{{ ticket.ticket_number }}</b><small style="display:block;color:var(--muted);">{{ ticket.category or 'Maintenance' }} · {{ ticket.created_at }}</small></td>
+        <td>{{ ticket.shop_number }}<small style="display:block;color:var(--muted);">{{ ticket.requester }}</small></td>
+        <td>{{ ticket.assignee_name or 'Unassigned' }}<details style="margin-top:5px;"><summary style="cursor:pointer;color:var(--primary);font-size:.78rem;">Manage ticket</summary><form method="post" action="{{ url_for('manager.maintenance_update',ticket_id=ticket.id) }}" class="form-grid" style="min-width:260px;padding:8px 0;">
+          <div class="field"><label>Assignee</label><select name="assignee_id"><option value="">Unassigned</option>{% for member in staff %}<option value="{{ member.id }}" {% if ticket.assignee_id|string==member.id|string %}selected{% endif %}>{{ member.full_name }}</option>{% endfor %}</select></div>
+          <div class="field"><label>Status</label><select name="status">{% for status in ['OPEN','ASSIGNED','IN_PROGRESS','ON_HOLD','COMPLETED','CANCELLED'] %}<option value="{{ status }}" {% if ticket.status==status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select></div>
+          <div class="field"><label>Priority</label><select name="priority">{% for priority in ['LOW','MEDIUM','HIGH','URGENT'] %}<option value="{{ priority }}" {% if ticket.priority==priority %}selected{% endif %}>{{ priority|title }}</option>{% endfor %}</select></div>
+          <div class="field"><label>Due date</label><input name="due_date" type="date" value="{{ ticket.due_date.strftime('%Y-%m-%d') if ticket.due_date else '' }}"></div>
+          <div class="field"><label>Update note</label><input name="note" maxlength="1000"></div><button class="btn btn-sm" type="submit">Save</button>
+        </form></details></td>
+        <td><span class="badge badge-{{ 'warn' if ticket.priority in ('HIGH','URGENT') else 'info' }}">{{ ticket.priority }}</span><small style="display:block;">Due: {{ ticket.due_date or 'Not set' }}</small></td>
+        <td><span class="badge badge-{% if ticket.status=='COMPLETED' %}ok{% elif ticket.status in ('IN_PROGRESS','ON_HOLD') %}warn{% else %}info{% endif %}">{{ ticket.status|replace('_',' ')|title }}</span><details style="margin-top:5px;"><summary style="cursor:pointer;font-size:.78rem;">Status history</summary>{% for event in ticket.history %}<small style="display:block;padding:4px 0;">{{ event.created_at }} · {{ event.from_status or 'Created' }} → {{ event.to_status }} · {{ event.full_name or 'System' }}{% if event.note %} · {{ event.note }}{% endif %}</small>{% else %}<small>No history</small>{% endfor %}</details></td>
+        <td>{% for attachment in ticket.attachments %}<a style="display:block;font-size:.8rem;" href="{{ url_for('manager.maintenance_attachment_download',attachment_id=attachment.id) }}">{{ attachment.file_name }}</a>{% endfor %}<form method="post" enctype="multipart/form-data" action="{{ url_for('manager.maintenance_attachment_add',ticket_id=ticket.id) }}" style="margin-top:6px;"><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" required><button class="btn btn-sm btn-outline" type="submit">Upload</button></form></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No tickets.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>
+  if (window.location.hash === '#new-ticket') document.getElementById('new-ticket')?.setAttribute('open', '');
+</script>
+{% endblock %}

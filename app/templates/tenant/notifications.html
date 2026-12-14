@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Notifications</h2><p style="font-size:0.8rem;color:var(--muted);">In-app notification center</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Title</th><th>Message</th><th>Type</th><th>Read</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for n in rows %}
+      <tr>
+        <td><b>{{ n.title }}</b></td>
+        <td>{{ n.message }}</td>
+        <td>{{ n.type }}</td>
+        <td><span class="badge badge-{% if n.is_read%}ok{% else %}warn{% endif %}">{{ 'Read' if n.is_read else 'Unread' }}</span></td>
+        <td>{{ n.created_at }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No notifications.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

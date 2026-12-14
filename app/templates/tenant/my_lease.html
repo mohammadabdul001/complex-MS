@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}My Lease{% endblock %}
+{% block page_title %}My Lease Agreement{% endblock %}
+{% block body %}
+{% if lease %}
+<div class="card">
+  <h3>Lease Agreement</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+    <div><div class="l">Agreement Number</div><div class="v">{{ lease.agreement_number }}</div></div>
+    <div><div class="l">Shop</div><div class="v">{{ lease.shop_number }}</div></div>
+    <div><div class="l">Start Date</div><div class="v">{{ lease.start_date }}</div></div>
+    <div><div class="l">End Date</div><div class="v">{{ lease.end_date }}</div></div>
+    <div><div class="l">Monthly Rent</div><div class="v">₹{{ lease.monthly_rent }}</div></div>
+    <div><div class="l">Deposit</div><div class="v">₹{{ lease.deposit }}</div></div>
+    <div><div class="l">Status</div><div class="v"><span class="badge badge-{% if lease.status=='ACTIVE'%}ok{% else %}warn{% endif %}">{{ lease.status }}</span></div></div>
+    <div><div class="l">Payment Terms</div><div class="v">{{ lease.payment_terms or '—' }}</div></div>
+  </div>
+  {% if lease.renewal_conditions %}<p style="margin-top:1rem;"><b>Renewal:</b> {{ lease.renewal_conditions }}</p>{% endif %}
+</div>
+{% else %}
+<div class="card"><div class="empty">No active lease agreement.</div></div>
+{% endif %}
+{% endblock %}

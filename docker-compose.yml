@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: complexos-db
+    command: --default-authentication-plugin=mysql_native_password
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Abdul@152004
+      MYSQL_DATABASE: complexos
+    ports:
+      - "3306:3306"
+    volumes:
+      - complexos_mysql_data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pAbdul@152004"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: complexos-app
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "mysql://root:Abdul%40152004@db:3306/complexos"
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production-min-32-chars}
+      FLASK_ENV: production
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./app/uploads:/app/app/static/uploads
+
+volumes:
+  complexos_mysql_data:

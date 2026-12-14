@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}New Maintenance Ticket{% endblock %}
+{% block page_title %}New Maintenance Ticket{% endblock %}
+{% block body %}
+<div class="card" style="max-width:620px;">
+  {% if not shop %}
+  <div class="empty">No shop assigned to create a ticket.</div>
+  {% else %}
+  <form method="POST" class="form-grid">
+    <div class="field"><label>Ticket Number</label><input name="ticket_number" value="{{ ticket_number }}" readonly></div>
+    <div class="field"><label>Category</label><input name="category" placeholder="e.g. Plumbing" required></div>
+    <div class="field"><label>Description</label><textarea name="description" rows="3" required></textarea></div>
+    <div class="field"><label>Priority</label><select name="priority"><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="URGENT">Urgent</option><option value="LOW">Low</option></select></div>
+    <div class="form-actions">
+      <button class="btn" type="submit">Create Ticket</button>
+      <a href="{{ url_for('tenant.maintenance_requests') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

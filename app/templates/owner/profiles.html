@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Manage Profiles{% endblock %}
+{% block page_title %}Manage User Profiles{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>User profiles</h2><p style="font-size:.85rem;color:var(--muted);">Only Owners can update profile names and phone numbers.</p></div><a href="{{ url_for('owner.profile') }}" class="btn btn-outline">My profile</a></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th></th></tr></thead>
+  <tbody>{% for account in rows %}<tr><td><b>{{ account.full_name }}</b></td><td>{{ account.email }}</td><td>{{ account.phone or '—' }}</td><td>{{ account.role|title }}</td><td>{{ account.status|title }}</td><td><a class="btn btn-sm btn-outline" href="{{ url_for('owner.profile_edit',uid=account.id) }}">Edit profile</a></td></tr>
+    {% else %}<tr><td colspan="6" class="empty">No user profiles found.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

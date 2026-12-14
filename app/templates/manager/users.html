@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>User Management</h2><p style="font-size:0.8rem;color:var(--muted);">Approve, suspend, activate accounts</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><b>{{ r.full_name }}</b></td>
+        <td>{{ r.email }}</td>
+        <td>{{ r.role }}</td>
+        <td><span class="badge badge-{% if r.status=='ACTIVE'%}ok{% elif r.status=='PENDING'%}warn{% else %}danger{% endif %}">{{ r.status }}</span></td>
+        <td>{{ r.created_at }}</td>
+        <td>
+          {% if r.status=='PENDING' %}
+            <form method="POST" action="{{ url_for('manager.user_activate', uid=r.id) }}" style="display:inline;"><button class="btn btn-sm btn-success">Approve</button></form>
+            <form method="POST" action="{{ url_for('manager.user_suspend', uid=r.id) }}" style="display:inline;" onsubmit="return confirm('Reject?')"><button class="btn btn-sm btn-danger">Reject</button></form>
+          {% elif r.status=='ACTIVE' %}
+            <form method="POST" action="{{ url_for('manager.user_suspend', uid=r.id) }}" style="display:inline;" onsubmit="return confirm('Suspend?')"><button class="btn btn-sm btn-danger">Suspend</button></form>
+          {% else %}
+            <form method="POST" action="{{ url_for('manager.user_activate', uid=r.id) }}" style="display:inline;"><button class="btn btn-sm btn-success">Activate</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No users.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

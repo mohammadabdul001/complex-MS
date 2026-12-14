@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Payroll{% endblock %}
+{% block page_title %}Payroll{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Payroll</h2><p style="font-size:0.8rem;color:var(--muted);">Monthly payroll and salary records</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Payroll #</th><th>Period Start</th><th>Period End</th><th>Status</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Items</th></tr></thead>
+    <tbody>
+      {% for p in rows %}
+      <tr>
+        <td><b>{{ p.payroll_number }}</b></td>
+        <td>{{ p.period_start }}</td>
+        <td>{{ p.period_end }}</td>
+        <td><span class="badge badge-{{ 'ok' if p.status=='PAID' else 'warn' }}">{{ p.status }}</span></td>
+        <td>₹{{ p.total_gross }}</td>
+        <td>₹{{ p.total_deductions }}</td>
+        <td>₹{{ p.total_net }}</td>
+        <td>{{ p.items }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">No payroll records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

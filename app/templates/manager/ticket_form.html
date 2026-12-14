@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}New Maintenance Ticket{% endblock %}
+{% block page_title %}New Maintenance Ticket{% endblock %}
+{% block body %}
+<div class="card" style="max-width:620px;">
+  {% if not shops %}
+  <div class="empty">No shops are available for a maintenance ticket.</div>
+  {% else %}
+  <form method="POST" class="form-grid">
+    <div class="field"><label>Ticket Number</label><input name="ticket_number" value="{{ ticket_number }}" readonly></div>
+    <div class="field"><label>Shop</label><select name="shop_id" required>{% for s in shops %}<option value="{{ s.id }}">{{ s.shop_number }} - {{ s.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Assigned Staff</label><select name="assignee_id"><option value="">Unassigned</option>{% for s in staff %}<option value="{{ s.id }}">{{ s.full_name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Category</label><input name="category" placeholder="e.g. Plumbing"></div>
+    <div class="field"><label>Description</label><textarea name="description" rows="3" required></textarea></div>
+    <div class="field"><label>Priority</label><select name="priority"><option value="MEDIUM">Medium</option><option value="HIGH">High</option><option value="URGENT">Urgent</option><option value="LOW">Low</option></select></div>
+    <div class="form-actions">
+      <button class="btn" type="submit">Create Ticket</button>
+      <a href="{{ cancel_url }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

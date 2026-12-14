@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Maintenance{% endblock %}
+{% block page_title %}Maintenance{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Maintenance tickets</h2><p style="font-size:.8rem;color:var(--muted);">Assignment, due dates, updates, and ticket history for your shops</p></div></div>
+{% if has_permission(current_user, 'CREATE_MAINTENANCE_TICKETS') %}<details class="card inline-add" id="new-ticket"><summary>Create a maintenance ticket</summary>
+  {% if shops %}<form method="post" action="{{ url_for('owner.maintenance_add') }}" class="form-grid">
+    <div class="field"><label>Ticket number</label><input value="{{ ticket_number }}" readonly></div><div class="field"><label>Shop</label><select name="shop_id" required><option value="">Select shop</option>{% for shop in shops %}<option value="{{ shop.id }}">{{ shop.shop_number }} — {{ shop.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Category</label><input name="category" required maxlength="100"></div><div class="field"><label>Assign to staff</label><select name="assignee_id"><option value="">Unassigned</option>{% for member in staff %}<option value="{{ member.id }}">{{ member.full_name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Priority</label><select name="priority">{% for value in ['LOW','MEDIUM','HIGH','URGENT'] %}<option value="{{ value }}" {% if value=='MEDIUM' %}selected{% endif %}>{{ value|title }}</option>{% endfor %}</select></div><div class="field"><label>Due date</label><input name="due_date" type="date"></div>
+    <div class="field" style="grid-column:1/-1"><label>Description</label><textarea name="description" rows="3" required maxlength="1000"></textarea></div><div class="form-actions"><button class="btn" type="submit">Create ticket</button></div>
+  </form>{% else %}<p class="empty">Add an owned shop before creating a ticket.</p>{% endif %}
+</details>{% endif %}
+<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Shop / Requester</th><th>Assignment</th><th>Priority / Due</th><th>Status history</th><th>Attachments</th></tr></thead><tbody>
+  {% for ticket in rows %}<tr>
+    <td><b>{{ ticket.ticket_number }}</b><small style="display:block;color:var(--muted);">{{ ticket.category or 'Maintenance' }} · {{ ticket.created_at }}</small></td><td>{{ ticket.shop_number }}<small style="display:block;color:var(--muted);">{{ ticket.requester }}</small></td>
+    <td>{{ ticket.assignee_name or 'Unassigned' }}<details><summary style="cursor:pointer;color:var(--primary);font-size:.78rem;">Manage ticket</summary><form method="post" action="{{ url_for('manager.maintenance_update',ticket_id=ticket.id) }}" class="form-grid" style="min-width:250px;padding:8px 0;">
+      <div class="field"><label>Assignee</label><select name="assignee_id"><option value="">Unassigned</option>{% for member in staff %}<option value="{{ member.id }}" {% if ticket.assigned_staff_id|string==member.id|string %}selected{% endif %}>{{ member.full_name }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Status</label><select name="status">{% for status in ['OPEN','ASSIGNED','IN_PROGRESS','ON_HOLD','COMPLETED','CANCELLED'] %}<option value="{{ status }}" {% if ticket.status==status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Priority</label><select name="priority">{% for priority in ['LOW','MEDIUM','HIGH','URGENT'] %}<option value="{{ priority }}" {% if ticket.priority==priority %}selected{% endif %}>{{ priority|title }}</option>{% endfor %}</select></div><div class="field"><label>Due date</label><input name="due_date" type="date" value="{{ ticket.due_date.strftime('%Y-%m-%d') if ticket.due_date else '' }}"></div>
+      <div class="field"><label>Update note</label><input name="note" maxlength="1000"></div><button class="btn btn-sm" type="submit">Save</button>
+    </form></details></td>
+    <td><span class="badge badge-{{ 'warn' if ticket.priority in ('HIGH','URGENT') else 'info' }}">{{ ticket.priority }}</span><small style="display:block;">Due {{ ticket.due_date or 'not set' }}</small></td>
+    <td><span class="badge badge-{% if ticket.status=='COMPLETED' %}ok{% else %}warn{% endif %}">{{ ticket.status|replace('_',' ')|title }}</span><details><summary>History ({{ ticket.history|length }})</summary>{% for event in ticket.history %}<small style="display:block;padding:4px 0;">{{ event.created_at }} · {{ event.from_status or 'Created' }} → {{ event.to_status }} · {{ event.full_name or 'System' }}{% if event.note %} · {{ event.note }}{% endif %}</small>{% endfor %}</details></td>
+    <td>{% for attachment in ticket.attachments %}<a style="display:block;font-size:.8rem;" href="{{ url_for('manager.maintenance_attachment_download',attachment_id=attachment.id) }}">{{ attachment.file_name }}</a>{% endfor %}<form method="post" enctype="multipart/form-data" action="{{ url_for('manager.maintenance_attachment_add',ticket_id=ticket.id) }}" style="margin-top:6px;"><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" required><button class="btn btn-sm btn-outline" type="submit">Upload</button></form></td>
+  </tr>{% else %}<tr><td colspan="6" class="empty">No tickets for your shops.</td></tr>{% endfor %}
+</tbody></table></div>
+<script>if(location.hash==='#new-ticket')document.getElementById('new-ticket')?.setAttribute('open','');</script>
+{% endblock %}

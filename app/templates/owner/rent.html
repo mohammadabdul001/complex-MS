@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Rent{% endblock %}
+{% block page_title %}Rent Management{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Rent Management</h2><p style="font-size:0.8rem;color:var(--muted);">Rent invoices for your shops</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Invoice #</th><th>Shop</th><th>Tenant</th><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td><b>{{ r.invoice_number }}</b></td><td>{{ r.shop_number }}</td><td>{{ r.tenant_name }}</td><td>₹{{ r.amount }}</td><td>{{ r.due_date }}</td><td><span class="badge badge-{% if r.status=='PAID'%}ok{% else %}warn{% endif %}">{{ r.status }}</span></td></tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No rent invoices.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

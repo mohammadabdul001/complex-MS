@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Salary Invoices{% endblock %}
+{% block page_title %}Salary Invoices{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>My Salary Invoices</h2><p style="font-size:.8rem;color:var(--muted);">Payroll records for your staff account</p></div></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Payroll reference</th><th>Period</th><th>Gross</th><th>Allowances / Bonus</th><th>Deductions</th><th>Net salary</th><th>Payment status</th><th>Paid on</th></tr></thead>
+  <tbody>{% for row in rows %}<tr>
+    <td><b>{{ row.payroll_number }}</b></td><td>{{ row.period_start }} – {{ row.period_end }}</td>
+    <td>₹{{ "%.2f"|format(row.gross) }}</td><td>₹{{ "%.2f"|format(row.allowances + row.bonus) }}</td>
+    <td>₹{{ "%.2f"|format(row.deductions) }}</td><td><b>₹{{ "%.2f"|format(row.net) }}</b></td>
+    <td><span class="badge badge-{% if row.payment_status=='PAID' %}ok{% else %}warn{% endif %}">{{ row.payment_status|title }}</span></td><td>{{ row.paid_at or '—' }}</td>
+  </tr>{% else %}<tr><td colspan="8" class="empty">No salary invoices have been issued to your account.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

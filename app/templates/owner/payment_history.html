@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Payment History{% endblock %}
+{% block page_title %}Payment History{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Payment History</h2><p style="font-size:0.8rem;color:var(--muted);">Payment records for your shops</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Payment #</th><th>Invoice</th><th>Tenant</th><th>Amount</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td><b>{{ r.payment_number }}</b></td><td>{{ r.invoice_number or '—' }}</td><td>{{ r.tenant_name }}</td><td>₹{{ r.amount }}</td><td>{{ r.payment_date }}</td></tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No payment history.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

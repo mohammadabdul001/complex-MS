@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block page_title %}Payments{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Payments</h2><p style="font-size:0.8rem;color:var(--muted);">Rent payments</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Payment #</th><th>Tenant</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td><b>{{ r.payment_number }}</b></td><td>{{ r.tenant_name }}</td><td>₹{{ r.amount }}</td><td>{{ r.payment_date }}</td><td><span class="badge badge-{% if r.status=='COMPLETED'%}ok{% else %}warn{% endif %}">{{ r.status }}</span></td></tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No payments.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Financial Reports{% endblock %}
+{% block page_title %}Financial Reports{% endblock %}
+{% block body %}
+<style>
+.live-report{--lr-ink:#182b44;--lr-muted:#6c7b90;--lr-line:#e3eaf1;color:var(--lr-ink)}.live-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:25px 28px;border-radius:16px;background:linear-gradient(115deg,#183954,#176d73);color:#fff;margin-bottom:18px}.live-hero h2{font-size:1.45rem;margin:0 0 6px}.live-hero p{margin:0;color:#d7e8ec;font-size:.88rem}.live-filter{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.live-filter .field label{color:#e4f1f3}.live-filter input{border:1px solid #ffffff55;background:#ffffff12;color:white;padding:9px;border-radius:8px}.live-filter input::-webkit-calendar-picker-indicator{filter:invert(1)}.live-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}.live-kpi{background:#fff;border:1px solid var(--lr-line);border-radius:13px;padding:16px;box-shadow:0 5px 18px #1e38520a}.live-kpi small{display:block;color:var(--lr-muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}.live-kpi strong{display:block;font-size:1.28rem;margin-top:9px}.live-kpi em{display:block;font-size:.75rem;color:var(--lr-muted);font-style:normal;margin-top:4px}.live-report-card{background:#fff;border:1px solid var(--lr-line);border-radius:14px;padding:20px;margin-bottom:16px}.live-report-card h3{font-size:1rem;margin:0 0 12px}.live-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.live-ledger>div{background:#f5f8fb;border-radius:10px;padding:14px}.live-ledger strong{display:block;margin-top:6px}.live-report table{width:100%;border-collapse:collapse}.live-report th,.live-report td{text-align:left;padding:11px;border-bottom:1px solid #eef1f4;font-size:.83rem}.live-report th{background:#f6f8fb;color:#5e6d80;text-transform:uppercase;font-size:.71rem;letter-spacing:.05em}.live-muted{color:var(--lr-muted)}@media(max-width:720px){.live-hero{display:block;padding:20px}.live-filter{margin-top:18px}.live-report-card{padding:14px}}
+</style>
+<main class="live-report">
+  <section class="live-hero"><div><h2>Live financial overview</h2><p>Collections, refunds, paid expenses, payroll, and posted ledger activity for the selected dates.</p></div>
+    <form method="get" class="live-filter">
+      <div class="field"><label for="report-start">From</label><input id="report-start" type="date" name="start" value="{{ start_date }}" required></div>
+      <div class="field"><label for="report-end">To</label><input id="report-end" type="date" name="end" value="{{ end_date }}" required></div>
+      <button class="btn" type="submit">Update report</button>
+      <a class="btn btn-outline" href="{{ url_for('manager.reports_export',start=start_date,end=end_date) }}" style="color:white;border-color:#ffffff80;">Download CSV</a>
+    </form>
+  </section>
+  <section class="live-kpis">
+    <article class="live-kpi"><small>Rent received</small><strong>₹{{ "%.2f"|format(report.received) }}</strong><em>Completed payments</em></article>
+    <article class="live-kpi"><small>Refunds</small><strong>₹{{ "%.2f"|format(report.refunded) }}</strong><em>Refunded payments</em></article>
+    <article class="live-kpi"><small>Expenses paid</small><strong>₹{{ "%.2f"|format(report.expenses) }}</strong><em>Paid expense records</em></article>
+    <article class="live-kpi"><small>Payroll paid</small><strong>₹{{ "%.2f"|format(report.payroll) }}</strong><em>Paid payroll items</em></article>
+    <article class="live-kpi"><small>Net cash movement</small><strong>₹{{ "%.2f"|format(report.net_cash) }}</strong><em>Rent less refunds, expenses, and payroll</em></article>
+    <article class="live-kpi"><small>Outstanding rent</small><strong>₹{{ "%.2f"|format(report.outstanding) }}</strong><em>Open invoice balances</em></article>
+  </section>
+  <section class="live-report-card"><h3>Posted accounting ledger</h3><div class="live-ledger"><div><span class="live-muted">Income account activity</span><strong>₹{{ "%.2f"|format(report.ledger_income) }}</strong></div><div><span class="live-muted">Expense account activity</span><strong>₹{{ "%.2f"|format(report.ledger_expenses) }}</strong></div></div><p class="live-muted" style="font-size:.77rem;margin:11px 0 0;">Ledger figures include posted journal entries. Rent and expense cash totals above come from their operational payment records.</p></section>
+  <section class="live-report-card"><h3>Cash activity</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Reference</th><th>Activity</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+    {% for item in report.activity %}<tr><td>{{ item.date }}</td><td><b>{{ item.reference }}</b></td><td>{{ item.description }}</td><td class="{% if item.amount < 0 %}live-muted{% endif %}">₹{{ "%.2f"|format(item.amount) }}</td><td>{{ item.status|title }}</td></tr>
+    {% else %}<tr><td colspan="5" class="empty">No payments or paid expenses in this date range.</td></tr>{% endfor %}
+  </tbody></table></div></section>
+  <section class="live-report-card"><h3>Data exports</h3><p class="live-muted" style="font-size:.84rem;">Download source records for further review.</p><a class="btn btn-outline" href="{{ url_for('api.export_rent') }}">Rent CSV</a> <a class="btn btn-outline" href="{{ url_for('api.export_shops') }}">Shops CSV</a></section>
+</main>
+{% endblock %}

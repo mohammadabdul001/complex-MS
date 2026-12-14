@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs{% endblock %}
+{% block page_title %}Audit Logs{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Audit Logs</h2><p style="font-size:0.8rem;color:var(--muted);">Immutable system action log</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Module</th><th>Record ID</th><th>IP Address</th><th>New Value</th></tr></thead>
+    <tbody>
+      {% for a in rows %}
+      <tr>
+        <td>{{ a.created_at }}</td>
+        <td>{{ a.full_name or 'System' }}</td>
+        <td>{{ a.user_role }}</td>
+        <td><b>{{ a.action }}</b></td>
+        <td>{{ a.module }}</td>
+        <td>{{ a.record_id or '—' }}</td>
+        <td>{{ a.ip_address or '—' }}</td>
+        <td style="font-size:0.82rem;">{{ (a.new_value or '')[:120] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">No audit entries.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

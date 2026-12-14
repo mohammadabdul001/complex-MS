@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Shops{% endblock %}
+{% block page_title %}Shop Management{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Shops</h2><p style="font-size:0.8rem;color:var(--muted);">Manage commercial shop directory</p></div>
+</div>
+{% if has_permission(current_user, 'ADD_MODIFY_ALL_RECORDS') %}<details class="card inline-add" id="add-shop"><summary>Add shop details</summary>
+  <form method="POST" action="{{ url_for('manager.shop_add') }}" class="form-grid">
+    <div class="field"><label>Shop number</label><input name="shop_number" required></div><div class="field"><label>Shop name</label><input name="name" required></div>
+    <div class="field"><label>Floor</label><input name="floor" required></div><div class="field"><label>Wing / Block</label><input name="wing"></div>
+    <div class="field"><label>Area (sq ft)</label><input name="area_sq_ft" type="number" min="0.01" step="0.01" required></div><div class="field"><label>Shop type</label><input name="shop_type" required></div>
+    <div class="field"><label>Monthly rent</label><input name="monthly_rent" type="number" min="0" step="0.01" required></div><div class="field"><label>Security deposit</label><input name="security_deposit" type="number" min="0" step="0.01" value="0" required></div>
+    <div class="field"><label>Status</label><select name="status"><option value="AVAILABLE">Available</option><option value="OCCUPIED">Occupied</option><option value="RESERVED">Reserved</option><option value="UNDER_MAINTENANCE">Under Maintenance</option></select></div>
+    <div class="field"><label>Description</label><textarea name="description" rows="2"></textarea></div>
+    <div class="form-actions"><button class="btn" type="submit">Save Shop</button><button class="btn btn-outline" type="reset">Clear</button></div>
+  </form>
+</details>{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Shop #</th><th>Name</th><th>Floor</th><th>Wing</th><th>Area (sq ft)</th><th>Type</th><th>Monthly Rent</th><th>Deposit</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for s in shops %}
+      <tr>
+        <td><b>{{ s.shop_number }}</b></td>
+        <td>{{ s.name }}</td>
+        <td>{{ s.floor }}</td>
+        <td>{{ s.wing or '—' }}</td>
+        <td>{{ s.area_sq_ft }}</td>
+        <td>{{ s.shop_type }}</td>
+        <td>₹{{ s.monthly_rent }}</td>
+        <td>₹{{ s.security_deposit }}</td>
+        <td><span class="badge badge-{% if s.status=='OCCUPIED'%}ok{% elif s.status=='AVAILABLE'%}info{% else %}warn{% endif %}">{{ s.status }}</span></td>
+        <td>
+          <a href="{{ url_for('manager.shop_edit', sid=s.id) }}" class="btn btn-sm btn-outline">Edit</a>
+          {% if has_permission(current_user, 'ADD_MODIFY_ALL_RECORDS') %}
+            <form method="POST" action="{{ url_for('manager.shop_delete', sid=s.id) }}" style="display:inline;" onsubmit="return confirm('Archive this shop?')"><button class="btn btn-sm btn-danger">Archive</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" class="empty">No shops found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>if(location.hash==='#add-shop')document.getElementById('add-shop')?.setAttribute('open','');</script>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Owners{% endblock %}
+{% block page_title %}Owner Management{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Owners</h2><p style="font-size:0.8rem;color:var(--muted);">Property owners and equity</p></div>
+</div>
+{% if has_permission(current_user, 'ADD_MODIFY_ALL_RECORDS') %}<details class="card inline-add" id="add-owner"><summary>Add owner details</summary>
+  <form method="POST" action="{{ url_for('manager.owner_add') }}" class="form-grid">
+    <div class="field"><label>Full name</label><input name="full_name" autocomplete="name" required></div>
+    <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label>Phone</label><input name="phone" type="tel" required></div>
+    <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password" placeholder="Leave blank for default password"></div>
+    <div class="form-actions"><button class="btn" type="submit">Save Owner</button><button class="btn btn-outline" type="reset">Clear</button></div>
+  </form>
+</details>{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Shop</th><th>Ownership %</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for o in owners %}
+      <tr>
+        <td><b>{{ o.full_name }}</b></td>
+        <td>{{ o.email }}</td>
+        <td>{{ o.phone or '—' }}</td>
+        <td><span class="badge badge-{% if o.status=='ACTIVE'%}ok{% else %}warn{% endif %}">{{ o.status }}</span></td>
+        <td>{{ o.shop_number or '—' }}</td>
+        <td>{{ o.ownership_percentage or '—' }}%</td>
+        <td>
+          {% if o.status=='ACTIVE' %}<form method="POST" action="{{ url_for('manager.user_suspend', uid=o.id) }}" style="display:inline;" onsubmit="return confirm('Suspend this owner?')"><button class="btn btn-sm btn-danger">Suspend</button></form>
+          {% else %}<form method="POST" action="{{ url_for('manager.user_activate', uid=o.id) }}" style="display:inline;"><button class="btn btn-sm btn-success">Activate</button></form>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No owners.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>if(location.hash==='#add-owner')document.getElementById('add-owner')?.setAttribute('open','');</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block page_title %}Staff Dashboard{% endblock %}
+{% block body %}
+{% include "partials/dashboard_editor.html" %}
+<div class="grid" data-dashboard-widget="staff-stats">
+  <div class="stat"><div><div class="l">Attendance Records</div><div class="v">{{ stats.attendance_count }}</div></div><div class="i">☺</div></div>
+  <div class="stat"><div><div class="l">Days Present</div><div class="v">{{ stats.present }}</div></div><div class="i">✓</div></div>
+  <div class="stat"><div><div class="l">Repair Work</div><div class="v">{{ stats.tickets|length }}</div></div><div class="i">⚒</div></div>
+</div>
+{% if features %}<section class="card" data-dashboard-widget="staff-features" style="margin-top:1rem;">
+  <div class="toolbar" style="margin-bottom:.75rem;"><div><h3 style="margin:0;">Quick access</h3><p style="font-size:.82rem;color:var(--muted);margin:.3rem 0 0;">Tools enabled for your staff account</p></div></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;">{% for feature in features %}<a class="btn btn-outline" href="{{ feature.url }}" style="text-decoration:none;min-width:170px;">
+    <b style="display:block;">{{ feature.title }}</b><small style="display:block;color:var(--muted);font-weight:400;margin-top:3px;">{{ feature.description }}</small>
+  </a>{% endfor %}</div>
+</section>{% endif %}
+<div class="card" data-dashboard-widget="staff-tickets" style="margin-top:1rem;">
+  <h3 style="margin-top:0">Repair work assignments</h3>
+  <div class="table-wrap"><table><thead><tr><th>Ticket #</th><th>Area</th><th>Category</th><th>Priority / Due</th><th>Status / History</th>{% if can_edit_dashboard_records %}<th>Dashboard edit</th>{% endif %}</tr></thead>
+    <tbody>{% for t in stats.tickets %}
+      <tr><td><b>{{ t.ticket_number }}</b></td><td>{{ t.shop_number }}</td><td>{{ t.category or '—' }}</td><td>{{ t.priority }}<small style="display:block;">Due {{ t.due_date or 'not set' }}</small></td><td><span class="badge badge-{% if t.status=='COMPLETED' %}ok{% else %}warn{% endif %}">{{ t.status }}</span><details><summary>History</summary>{% for event in t.history %}<small style="display:block;">{{ event.created_at }} · {{ event.from_status or 'Created' }} → {{ event.to_status }}</small>{% endfor %}</details></td>
+        {% if can_edit_dashboard_records %}<td><details class="dash-record-edit"><summary>Edit record</summary><form method="post" action="{{ url_for('staff.dashboard_ticket_update',tid=t.id) }}"><select name="status" aria-label="Task status">{% for status in ['ASSIGNED','IN_PROGRESS','ON_HOLD','COMPLETED'] %}<option value="{{ status }}" {% if t.status==status %}selected{% endif %}>{{ status|replace('_',' ')|title }}</option>{% endfor %}</select><textarea name="resolution_notes" aria-label="Resolution notes" placeholder="Resolution notes">{{ t.resolution_notes or '' }}</textarea><button class="btn btn-sm" type="submit">Save task</button></form></details></td>{% endif %}
+      </tr>
+    {% else %}<tr><td colspan="{% if can_edit_dashboard_records %}6{% else %}5{% endif %}" class="empty">No assigned tasks.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endblock %}

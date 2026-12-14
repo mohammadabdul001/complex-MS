@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Owner Distributions{% endblock %}
+{% block page_title %}Owner Distributions{% endblock %}
+{% block body %}
+<main class="distribution-page">
+  <section class="distribution-hero">
+    <div>
+      <div class="distribution-kicker"><span></span> FINANCIAL OPERATIONS</div>
+      <h2>Owner distributions</h2>
+      <p>Review declared distribution amounts, periods, and payment status across the complex.</p>
+    </div>
+    <div class="distribution-hero-icon" aria-hidden="true"><svg class="lucide" data-lucide="chart-pie"></svg></div>
+  </section>
+
+  <section class="distribution-stats" aria-label="Distribution summary">
+    <article class="distribution-stat"><span class="distribution-stat-icon dist-icon-teal"><svg class="lucide" data-lucide="layers-3"></svg></span><div><span class="distribution-stat-label">Distribution records</span><strong>{{ stats.total_count }}</strong></div></article>
+    <article class="distribution-stat"><span class="distribution-stat-icon dist-icon-blue"><svg class="lucide" data-lucide="coins"></svg></span><div><span class="distribution-stat-label">Total declared</span><strong>₹{{ "%.2f"|format(stats.total_amount|float) }}</strong></div></article>
+    <article class="distribution-stat"><span class="distribution-stat-icon dist-icon-green"><svg class="lucide" data-lucide="circle-check"></svg></span><div><span class="distribution-stat-label">Paid</span><strong>₹{{ "%.2f"|format(stats.paid_amount|float) }}</strong></div></article>
+    <article class="distribution-stat"><span class="distribution-stat-icon dist-icon-orange"><svg class="lucide" data-lucide="clock-3"></svg></span><div><span class="distribution-stat-label">Awaiting payment</span><strong>₹{{ "%.2f"|format(stats.pending_amount|float) }}</strong></div></article>
+  </section>
+
+  <section class="distribution-records">
+    <div class="distribution-records-heading">
+      <div><div class="distribution-kicker dist-kicker-muted">DISTRIBUTION REGISTER</div><h3>All records</h3></div>
+      <div class="distribution-filters">
+        <label class="sr-only" for="distribution-search">Search distributions</label>
+        <div class="distribution-search"><svg class="lucide" data-lucide="search"></svg><input id="distribution-search" type="search" placeholder="Search number or status"></div>
+        <label class="sr-only" for="distribution-status">Filter by status</label>
+        <select id="distribution-status"><option value="">All statuses</option><option value="DRAFT">Draft</option><option value="PROPOSED">Proposed</option><option value="APPROVED">Approved</option><option value="PAID">Paid</option><option value="CANCELLED">Cancelled</option></select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="distribution-table">
+        <thead><tr><th>Distribution #</th><th>Period</th><th>Total amount</th><th>Status</th><th>Paid on</th><th>Created</th></tr></thead>
+        <tbody id="distribution-rows">
+          {% for distribution in rows %}
+          <tr data-status="{{ distribution.status }}" data-search="{{ distribution.distribution_number|lower }} {{ distribution.status|lower }}">
+            <td><b>{{ distribution.distribution_number }}</b></td>
+            <td>{{ distribution.period_start.strftime('%d %b %Y') if distribution.period_start else '—' }} <span class="distribution-date-separator">to</span> {{ distribution.period_end.strftime('%d %b %Y') if distribution.period_end else '—' }}</td>
+            <td class="distribution-amount">₹{{ "%.2f"|format(distribution.total_amount|float) }}</td>
+            <td><span class="badge badge-{% if distribution.status == 'PAID' %}ok{% elif distribution.status == 'CANCELLED' %}danger{% elif distribution.status == 'APPROVED' %}info{% else %}warn{% endif %}">{{ distribution.status }}</span></td>
+            <td>{{ distribution.paid_at.strftime('%d %b %Y') if distribution.paid_at else '—' }}</td>
+            <td>{{ distribution.created_at.strftime('%d %b %Y') if distribution.created_at else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" class="empty">No owner distributions have been recorded.</td></tr>
+          {% endfor %}
+          {% if rows %}<tr id="distribution-no-results" hidden><td colspan="6" class="empty">No distributions match your search.</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+(() => {
+  const search = document.getElementById('distribution-search');
+  const status = document.getElementById('distribution-status');
+  const rows = Array.from(document.querySelectorAll('#distribution-rows tr[data-status]'));
+  const empty = document.getElementById('distribution-no-results');
+  const filter = () => {
+    const query = search.value.trim().toLowerCase();
+    const selectedStatus = status.value;
+    let visible = 0;
+    rows.forEach((row) => {
+      const matches = (!query || row.dataset.search.includes(query)) && (!selectedStatus || row.dataset.status === selectedStatus);
+      row.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    if (empty) empty.hidden = visible !== 0;
+  };
+  search.addEventListener('input', filter);
+  status.addEventListener('change', filter);
+})();
+</script>
+{% endblock %}

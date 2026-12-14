@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}My Bills{% endblock %}
+{% block page_title %}My Bills{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>My Bills</h2><p style="font-size:0.8rem;color:var(--muted);">Outstanding and paid bills</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Invoice #</th><th>Amount</th><th>Due Date</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td><b>{{ r.invoice_number }}</b></td><td>₹{{ r.amount }}</td><td>{{ r.due_date }}</td><td><span class="badge badge-{% if r.status=='PAID'%}ok{% else %}danger{% endif %}">{{ r.status }}</span></td></tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">No bills.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

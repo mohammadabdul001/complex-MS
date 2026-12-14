@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Payroll{% endblock %}
+{% block page_title %}Payroll Overview{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Payroll overview</h2><p style="font-size:.85rem;color:var(--muted);">Review payroll runs, salary totals, and payment status.</p></div>
+</div>
+
+<div class="grid" style="margin-bottom:1rem;">
+  <div class="stat"><div><div class="l">Payroll runs</div><div class="v">{{ summary.runs }}</div></div><div class="i">▤</div></div>
+  <div class="stat"><div><div class="l">Gross payroll</div><div class="v">₹{{ "{:,.2f}".format(summary.gross) }}</div></div><div class="i">₹</div></div>
+  <div class="stat"><div><div class="l">Deductions</div><div class="v">₹{{ "{:,.2f}".format(summary.deductions) }}</div></div><div class="i">−</div></div>
+  <div class="stat"><div><div class="l">Net payroll</div><div class="v">₹{{ "{:,.2f}".format(summary.net) }}</div></div><div class="i">↗</div></div>
+</div>
+
+<section class="card" style="margin-bottom:1rem;">
+  <form method="get" action="{{ url_for('owner.payroll') }}" style="display:flex;flex-wrap:wrap;align-items:end;gap:.75rem;">
+    <div class="field" style="flex:1;min-width:220px;margin:0;">
+      <label for="payroll-search">Search payroll number</label>
+      <input id="payroll-search" name="q" value="{{ search }}" placeholder="e.g. PAY-2026-001">
+    </div>
+    <div class="field" style="min-width:170px;margin:0;">
+      <label for="payroll-status">Status</label>
+      <select id="payroll-status" name="status">
+        <option value="">All statuses</option>
+        {% for value in ['DRAFT','PROCESSING','PAID','CANCELLED'] %}
+        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ value|title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn btn-outline" href="{{ url_for('owner.payroll') }}">Clear</a>
+  </form>
+</section>
+
+<section class="card">
+  <div class="toolbar"><div><h3 style="margin:0;">Payroll history</h3><p style="font-size:.8rem;color:var(--muted);margin:.3rem 0 0;">{{ summary.paid_runs }} of {{ summary.runs }} payroll runs paid</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Payroll</th><th>Pay period</th><th>Created</th><th>Status</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Staff items</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for payroll in rows %}
+        <tr>
+          <td><b>{{ payroll.payroll_number }}</b></td>
+          <td>{{ payroll.period_start.strftime('%d %b %Y') if payroll.period_start else '—' }}<small style="display:block;color:var(--muted);">to {{ payroll.period_end.strftime('%d %b %Y') if payroll.period_end else '—' }}</small></td>
+          <td>{{ payroll.created_at.strftime('%d %b %Y') if payroll.created_at else '—' }}</td>
+          <td><span class="badge badge-{% if payroll.status == 'PAID' %}ok{% elif payroll.status in ('CANCELLED','VOIDED') %}danger{% else %}warn{% endif %}">{{ payroll.status|replace('_',' ')|title }}</span></td>
+          <td>₹{{ "{:,.2f}".format(payroll.total_gross or 0) }}</td>
+          <td>₹{{ "{:,.2f}".format(payroll.total_deductions or 0) }}</td>
+          <td><b>₹{{ "{:,.2f}".format(payroll.total_net or 0) }}</b></td>
+          <td>{{ payroll.items }}</td>
+          <td>{% if payroll.status != 'PAID' and payroll.items > 0 %}<form method="post" action="{{ url_for('owner.payroll_pay',payroll_id=payroll.id) }}" onsubmit="return confirm('Pay all unpaid staff items in this payroll run?')"><button class="btn btn-sm btn-success" type="submit">Pay staff</button></form>{% elif payroll.status == 'PAID' %}<span class="muted">Paid</span>{% else %}<span class="muted">No staff items</span>{% endif %}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="empty">{% if search or selected_status %}No payroll runs match these filters.{% else %}No payroll records yet.{% endif %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

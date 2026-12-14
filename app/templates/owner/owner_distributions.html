@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Ownership Records{% endblock %}
+{% block page_title %}Owner Distributions{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Owner Distributions</h2><p style="font-size:0.8rem;color:var(--muted);">Ownership percentages and capital contributions</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Shop</th><th>Ownership %</th><th>Capital Contribution</th><th>Loan Amount</th></tr></thead>
+    <tbody>
+      {% for r in recs %}
+      <tr><td>{{ r.shop_number }}</td><td>{{ r.ownership_percentage }}%</td><td>₹{{ r.capital_contribution }}</td><td>₹{{ r.loan_amount }}</td></tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">No ownership records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

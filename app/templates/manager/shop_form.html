@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{% if shop %}Edit Shop{% else %}Add Shop{% endif %}{% endblock %}
+{% block page_title %}{% if shop %}Edit Shop{% else %}Add Shop{% endif %}{% endblock %}
+{% block body %}
+<div class="card" style="max-width:700px;">
+  <form method="POST" class="form-grid">
+    <div class="field"><label>Shop number</label><input name="shop_number" value="{{ shop.shop_number if shop else '' }}" required></div>
+    <div class="field"><label>Shop name</label><input name="name" value="{{ shop.name if shop else '' }}" required></div>
+    <div class="field"><label>Floor</label><input name="floor" value="{{ shop.floor if shop else '' }}" required></div>
+    <div class="field"><label>Wing / Block</label><input name="wing" value="{{ shop.wing if shop else '' }}"></div>
+    <div class="field"><label>Area (sq ft)</label><input name="area_sq_ft" type="number" value="{{ shop.area_sq_ft if shop else '' }}" required></div>
+    <div class="field"><label>Shop type</label><input name="shop_type" value="{{ shop.shop_type if shop else '' }}" required></div>
+    <div class="field"><label>Monthly rent</label><input name="monthly_rent" type="number" step="0.01" value="{{ shop.monthly_rent if shop else '' }}" required></div>
+    <div class="field"><label>Security deposit</label><input name="security_deposit" type="number" step="0.01" value="{{ shop.security_deposit if shop else '' }}" required></div>
+    <div class="field"><label>Status</label><select name="status"><option value="AVAILABLE" {% if shop and shop.status=='AVAILABLE'%}selected{% endif %}>Available</option><option value="OCCUPIED" {% if shop and shop.status=='OCCUPIED'%}selected{% endif %}>Occupied</option><option value="RESERVED" {% if shop and shop.status=='RESERVED'%}selected{% endif %}>Reserved</option><option value="UNDER_MAINTENANCE" {% if shop and shop.status=='UNDER_MAINTENANCE'%}selected{% endif %}>Under Maintenance</option></select></div>
+    <div class="field" style="grid-column:1/-1;"><label>Description</label><textarea name="description" rows="3">{{ shop.description if shop else '' }}</textarea></div>
+    <div class="form-actions" style="grid-column:1/-1;">
+      <button class="btn" type="submit">{% if shop %}Update Shop{% else %}Add Shop{% endif %}</button>
+      <a href="{{ url_for('manager.shops') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

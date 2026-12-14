@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Staff{% endblock %}
+{% block page_title %}Staff Management{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Staff</h2><p style="font-size:0.8rem;color:var(--muted);">Employee details and payroll information</p></div>
+</div>
+{% if has_permission(current_user, 'MANAGE_EMPLOYEES') %}
+<details class="card inline-add" id="add-staff"><summary>Add staff details</summary>
+  <form method="POST" action="{{ url_for('manager.staff_add') }}" class="form-grid">
+    <div class="field"><label>Full name</label><input name="full_name" autocomplete="name" required></div>
+    <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label>Phone</label><input name="phone" type="tel"></div>
+    <div class="field"><label>Temporary password</label><input name="password" type="password" autocomplete="new-password" required></div>
+    <div class="field"><label>Employee number</label><input name="employee_number" required></div>
+    <div class="field"><label>Designation</label><input name="designation"></div>
+    <div class="field"><label>Department</label><input name="department"></div>
+    <div class="field"><label>Monthly base salary</label><input name="base_salary" type="number" min="0" step="0.01"></div>
+    <div class="form-actions"><button class="btn" type="submit">Save Staff</button><button class="btn btn-outline" type="reset">Clear</button></div>
+  </form>
+</details>
+{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>Employee #</th><th>Name</th><th>Email</th><th>Phone</th><th>Designation</th><th>Department</th><th>Base Salary</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for member in staff %}
+      <tr>
+        <td>{{ member.employee_number or '—' }}</td>
+        <td><b>{{ member.full_name }}</b></td>
+        <td>{{ member.email }}</td>
+        <td>{{ member.phone or '—' }}</td>
+        <td>{{ member.designation or '—' }}</td>
+        <td>{{ member.department or '—' }}</td>
+        <td>{{ member.base_salary if member.base_salary is not none else '—' }}</td>
+        <td><span class="badge badge-{% if member.status == 'ACTIVE' %}ok{% else %}warn{% endif %}">{{ member.status }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">No staff members yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>if(location.hash==='#add-staff')document.getElementById('add-staff')?.setAttribute('open','');</script>
+{% endblock %}

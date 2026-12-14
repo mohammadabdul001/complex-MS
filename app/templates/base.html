@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}ComplexMS{% endblock %} · Commercial Complex Management</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+  #logoutConfirm[open] { position: fixed; inset: 50% auto auto 50%; transform: translate(-50%, -50%); margin: 0; }
+  #logoutConfirm::backdrop { background: rgb(12 24 40 / 55%); backdrop-filter: blur(2px); }
+</style>
+</head>
+<body>
+{% if request.blueprint == 'auth' %}
+  <main class="login-page">
+{% else %}
+  <div class="sidebar" id="sidebar">
+    {% set role = current_user.role if current_user else "GUEST" %}
+    {% if role != "STAFF" %}<div class="brand">
+      <div class="bm">C</div>
+      <div><b>ComplexMS</b><small>Commercial Complex Management</small></div>
+    </div>{% endif %}
+    <div class="nav-label">Workspace</div>
+    {% set nav = [
+      ("dashboard","Dashboard","layout-dashboard","/"),
+      ("shops","Shops","building","/manager/shops"),
+      ("owners","Owners","user-circle","/manager/owners"),
+      ("tenants","Tenants","users","/manager/tenants"),
+      ("staff","Staff","user","/manager/staff"),
+      ("rent","Rent Management","credit-card","/manager/rent"),
+      ("leases","Lease Agreements","file-text","/manager/leases"),
+      ("payments","Payments","dollar-sign","/manager/payments"),
+      ("payment-history","Payment History","history","/manager/payment-history"),
+      ("my-shop","My Shop","building","/tenant/my-shop"),
+      ("my-lease","My Lease","file-text","/tenant/my-lease"),
+      ("my-rent-invoices","Rent Invoices & Payments","receipt","/tenant/my-rent-invoices"),
+      ("my-bills","My Bills","bar-chart","/tenant/my-bills"),
+      ("maintenance-requests","Maintenance Requests","tool","/tenant/maintenance-requests"),
+      ("tenant-expenses","Shop Expenses","bill","/tenant/expenses"),
+      ("notifications","Notifications","bell","/tenant/notifications"),
+      ("staff-attendance","My Attendance","clock","/staff/my-attendance"),
+      ("staff-maintenance","Maintenance Tickets (MT)","tool","/staff/maintenance"),
+      ("staff-salary-invoices","Salary Invoices","receipt","/staff/salary-invoices"),
+      ("staff-accounting","My Accounting","book","/staff/my-accounting"),
+      ("expenses","Expenses","bill","/manager/expenses"),
+      ("expense-approval","Expense Approval","check-circle","/manager/expense-approval"),
+      ("payroll","Payroll","banknote","/manager/payroll"),
+      ("attendance","Attendance","clock","/manager/attendance"),
+      ("maintenance","Maintenance","tool","/manager/maintenance"),
+      ("accounting","Accounting","book","/manager/accounting"),
+      ("reports","Financial Reports","bar-chart","/manager/reports"),
+      ("distributions","Owner Distributions","share","/manager/distributions"),
+      ("users","User Management","shield-user","/manager/users"),
+      ("permissions","Permission Settings","sliders","/manager/permissions"),
+      ("audit-logs","Audit Logs","clipboard-list","/manager/audit-logs"),
+    ] %}
+    {% for key,label,icon,path in nav %}
+      {% set show = False %}
+      {% if role == "MANAGER" %}
+        {% set show = key not in ("my-shop","my-lease","my-rent-invoices","my-bills","maintenance-requests","tenant-expenses","notifications","staff-attendance","staff-maintenance","staff-salary-invoices","staff-accounting") %}
+        {% set manager_permissions = {"rent":"RENT_INVOICES", "leases":"LEASE_AGREEMENTS", "payments":"COLLECT_RENT", "payment-history":"PAYMENT_HISTORY", "expenses":"EXPENSES", "expense-approval":"APPROVE_EXPENSES", "payroll":"PAYROLL", "attendance":"MARK_ATTENDANCE", "maintenance":"MAINTENANCE", "accounting":"ACCOUNTING", "reports":"VIEW_FINANCIAL_REPORTS", "distributions":"VIEW_OWNER_DISTRIBUTIONS", "users":"USER_ACCESS", "permissions":"USER_ACCESS", "audit-logs":"AUDIT_LOGS"} %}
+        {% if key in manager_permissions %}{% set show = has_permission(current_user, manager_permissions[key]) %}{% endif %}
+      {% elif role == "OWNER" and key in ("dashboard","shops","owners","tenants","staff","rent","leases","payment-history","expenses","expense-approval","payroll","attendance","maintenance","accounting","reports","distributions") %}
+        {% set show = True %}
+      {% elif role == "TENANT" %}
+        {% if key == "dashboard" or key == "notifications" %}{% set show = True %}
+        {% elif key == "my-shop" %}{% set show = has_permission(current_user, 'VIEW_ALL_SHOPS') %}
+        {% elif key == "my-lease" %}{% set show = has_permission(current_user, 'LEASE_AGREEMENTS') %}
+        {% elif key == "my-rent-invoices" %}{% set show = has_permission(current_user, 'RENT_INVOICES') %}
+        {% elif key == "my-bills" %}{% set show = has_permission(current_user, 'VIEW_FINANCIAL_REPORTS') %}
+        {% elif key == "maintenance-requests" %}{% set show = has_permission(current_user, 'CREATE_MAINTENANCE_TICKETS') %}
+        {% elif key == "tenant-expenses" %}{% set show = has_permission(current_user, 'EXPENSES') %}
+        {% endif %}
+      {% elif role == "STAFF" %}
+        {% if key == "dashboard" %}{% set show = True %}
+        {% elif key == "staff-attendance" %}{% set show = has_permission(current_user, 'MARK_ATTENDANCE') %}
+        {% elif key == "staff-maintenance" %}{% set show = has_permission(current_user, 'MAINTENANCE') %}
+        {% elif key == "staff-salary-invoices" %}{% set show = has_permission(current_user, 'VIEW_OWN_SALARY_INVOICES') %}
+        {% elif key == "staff-accounting" %}{% set show = has_permission(current_user, 'ACCOUNTING') %}
+        {% endif %}
+      {% endif %}
+      {% if show %}
+        {% set owner_endpoints = {"dashboard":"owner.dashboard", "shops":"owner.all_shops", "owners":"owner.owners", "tenants":"owner.tenants", "staff":"owner.staff_list", "rent":"owner.rent", "leases":"owner.leases", "payments":"owner.payments", "payment-history":"owner.payment_history", "expenses":"owner.expenses", "expense-approval":"owner.expense_approval", "payroll":"owner.payroll", "attendance":"owner.attendance", "maintenance":"owner.maintenance", "accounting":"owner.accounting", "reports":"owner.reports", "distributions":"owner.distributions"} %}
+        {% set target_path = url_for(owner_endpoints[key]) if role == "OWNER" and key in owner_endpoints else path %}
+        <a href="{{ target_path }}" class="nav {% if request.path == target_path or request.path.startswith(target_path + '/') %}active{% endif %}">
+          <svg class="lucide" data-lucide="{{ icon }}"></svg> {{ label }}
+        </a>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div>
+          <div class="crumb">{{ role }}</div>
+          <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:1rem;">
+        {% if request.endpoint != 'manager.maintenance' %}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div id="flashes" style="display:none;">
+              {% for cat,msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+        {% endif %}
+        <div class="dropdown" id="userMenu">
+          <button class="btn btn-outline" style="padding:0.4rem 0.9rem;font-size:0.85rem;" onclick="document.getElementById('userMenu').classList.toggle('open')">
+            <div class="avatar">{{ (current_user.full_name|default('U'))[0] }}</div>
+            <span style="font-size:0.85rem;font-weight:600;">{{ current_user.full_name if current_user else 'User' }}</span>
+            <svg class="lucide" data-lucide="chevron-down" style="width:14px;height:14px;margin-left:0.3rem;"></svg>
+          </button>
+          <div class="dropdown-menu">
+            <div class="hdr">Account</div>
+            <a href="/{{ role.lower() }}/profile">Profile settings</a>
+            <a href="{{ url_for('auth.logout') }}" id="logoutLink" class="btn btn-outline" style="width:100%;text-align:left;padding:0.55rem 1rem;font-size:0.85rem;background:none;border:none;color:var(--danger);">Sign out</a>
+          </div>
+        </div>
+      </div>
+    </header>
+    <dialog id="logoutConfirm" aria-labelledby="logoutConfirmTitle" style="border:0;border-radius:16px;padding:0;width:min(420px,calc(100% - 32px));box-shadow:0 24px 70px #10233b40;">
+      <div style="padding:24px;">
+        <h2 id="logoutConfirmTitle" style="font-size:1.1rem;margin:0 0 8px;">Are you sure you want to sign out?</h2>
+        <p style="font-size:.9rem;color:var(--muted);margin:0 0 22px;">You will be returned to the login page.</p>
+        <div style="display:flex;justify-content:flex-end;gap:10px;">
+          <button type="button" class="btn btn-outline" id="logoutBack">Back</button>
+          <a href="{{ url_for('auth.logout') }}" class="btn" id="logoutConfirmAction">Sign out</a>
+        </div>
+      </div>
+    </dialog>
+{% endif %}
+  <div class="{% if request.blueprint == 'auth' %}login-content{% else %}content{% endif %}">
+    {% if request.endpoint == 'manager.maintenance' %}
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}<div id="flashes" class="flash {{ category }}" role="status">{{ message }}</div>{% endfor %}
+      {% endwith %}
+    {% endif %}
+    {% block body %}{% endblock %}
+  </div>
+{% if request.blueprint == 'auth' %}
+  </main>
+{% else %}
+  </div>
+{% endif %}
+{% if request.blueprint != 'auth' %}
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    lucide.createIcons();
+    // Auto-show flashes
+    const box = document.getElementById('flashes');
+    if (box) { box.style.display='block'; setTimeout(()=>box.style.display='none', 4000); }
+    // Close dropdown on click outside
+    document.addEventListener('click', (e) => {
+      const m = document.getElementById('userMenu');
+      if (m && !m.contains(e.target)) m.classList.remove('open');
+    });
+    const logoutLink = document.getElementById('logoutLink');
+    const logoutDialog = document.getElementById('logoutConfirm');
+    if (logoutLink && logoutDialog) {
+      logoutLink.addEventListener('click', (event) => {
+        event.preventDefault();
+        document.getElementById('userMenu')?.classList.remove('open');
+        logoutDialog.showModal();
+      });
+      document.getElementById('logoutBack').addEventListener('click', () => logoutDialog.close());
+      logoutDialog.addEventListener('click', (event) => {
+        if (event.target === logoutDialog) logoutDialog.close();
+      });
+    }
+  </script>
+{% endif %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

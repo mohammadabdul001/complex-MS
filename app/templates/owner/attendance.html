@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Staff Attendance{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Attendance overview</h2><p style="font-size:.85rem;color:var(--muted);">Review staff check-ins, work hours, and attendance history.</p></div>
+</div>
+<div class="grid" style="margin-bottom:1rem;">
+  <div class="stat"><div><div class="l">Attendance records</div><div class="v">{{ rows|length }}</div></div><div class="i">◷</div></div>
+  <div class="stat"><div><div class="l">Present</div><div class="v">{{ rows|selectattr('status','equalto','PRESENT')|list|length }}</div></div><div class="i">✓</div></div>
+  <div class="stat"><div><div class="l">Other statuses</div><div class="v">{{ rows|rejectattr('status','equalto','PRESENT')|list|length }}</div></div><div class="i">•</div></div>
+</div>
+<section class="card">
+  <div class="toolbar"><div><h3 style="margin:0;">Attendance history</h3><p style="font-size:.8rem;color:var(--muted);margin:.3rem 0 0;">Latest staff records first</p></div></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Employee</th><th>Employee #</th><th>Date</th><th>Status</th><th>Check in</th><th>Check out</th><th>Hours</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td><b>{{ row.full_name }}</b></td>
+          <td>{{ row.employee_number or '—' }}</td>
+          <td>{{ row.date.strftime('%d %b %Y') if row.date else '—' }}</td>
+          <td><span class="badge badge-{% if row.status == 'PRESENT' %}ok{% else %}warn{% endif %}">{{ row.status|replace('_',' ')|title }}</span></td>
+          <td>{{ row.check_in.strftime('%I:%M %p') if row.check_in else '—' }}</td>
+          <td>{{ row.check_out.strftime('%I:%M %p') if row.check_out else '—' }}</td>
+          <td>{{ row.working_hours if row.working_hours is not none else '—' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="empty">No attendance records yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

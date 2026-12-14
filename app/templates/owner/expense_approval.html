@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Expense Approval{% endblock %}
+{% block page_title %}Expense Approval{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Expense Approval</h2><p style="font-size:0.8rem;color:var(--muted);">Approve/reject pending expenses</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Expense #</th><th>Category</th><th>Shop</th><th>Amount</th><th>Creator</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><b>{{ r.expense_number }}</b></td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.shop_number }}</td>
+        <td>₹{{ r.amount }}</td>
+        <td>{{ r.creator }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('owner.expense_approve', eid=r.id) }}" style="display:inline;" onsubmit="return confirm('Approve?')"><button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="POST" action="{{ url_for('owner.expense_reject', eid=r.id) }}" style="display:inline;" onsubmit="return confirm('Reject?')"><button class="btn btn-sm btn-danger">Reject</button></form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No pending expenses.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

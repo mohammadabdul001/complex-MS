@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Access Control{% endblock %}
+{% block page_title %}Access Control{% endblock %}
+{% block body %}
+<style>
+.access-page{--access-ink:#172b4d;--access-muted:#6b7890;--access-line:#e6ebf2;color:var(--access-ink)}
+.access-hero{position:relative;overflow:hidden;padding:28px 32px;border-radius:18px;background:linear-gradient(115deg,#142d4e,#245c78 67%,#328b88);color:#fff;margin:0 0 22px;box-shadow:0 12px 28px #193d5b26}
+.access-hero:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff20;border-radius:50%;right:5%;top:-145px;box-shadow:0 0 0 30px #ffffff0b,0 0 0 60px #ffffff08}
+.access-hero h2{font-size:1.55rem;margin:0 0 7px;letter-spacing:-.02em}.access-hero p{margin:0;color:#e0edf2;max-width:720px;font-size:.91rem;line-height:1.55}
+.access-tabs{display:flex;gap:8px;padding:5px;background:#eef2f7;border-radius:12px;width:max-content;margin-bottom:18px}.access-tab{border:0;background:transparent;color:#53627a;padding:10px 16px;border-radius:9px;font-weight:700;cursor:pointer}.access-tab.active{background:#fff;color:#1b4160;box-shadow:0 2px 8px #152c4217}
+.access-panel{display:none}.access-panel.active{display:block}.access-card{background:#fff;border:1px solid var(--access-line);border-radius:16px;padding:22px;box-shadow:0 5px 18px #172b4d08;margin-bottom:18px}.access-card-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:18px}.access-card h3{font-size:1.05rem;margin:0 0 5px}.access-card-head p,.access-hint{color:var(--access-muted);font-size:.84rem;margin:0;line-height:1.5}
+.access-select{width:100%;max-width:570px;border:1px solid #d8e0e9;border-radius:10px;padding:12px 13px;background:#fff;color:var(--access-ink);font:inherit;outline:none}.access-select:focus{border-color:#27828c;box-shadow:0 0 0 3px #27828c20}.access-label{font-size:.78rem;font-weight:700;color:#47566d;display:block;margin:0 0 7px}
+.access-user{display:none;align-items:center;gap:13px;padding:13px 15px;background:#f5f8fb;border:1px solid var(--access-line);border-radius:12px;margin:14px 0 20px}.access-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#dcecf0;color:#1d6472;font-weight:800}.access-user-name{font-weight:750}.access-user-meta{font-size:.78rem;color:var(--access-muted);margin-top:3px}
+.access-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:13px;margin:16px 0 20px}.access-group{border:1px solid var(--access-line);border-radius:12px;padding:15px}.access-group h4{margin:0 0 11px;font-size:.83rem;text-transform:uppercase;letter-spacing:.06em;color:#5b6d82}.access-perm{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-top:1px solid #f0f3f7;cursor:pointer}.access-perm:first-of-type{border-top:0}.access-perm input{margin:3px 0 0;accent-color:#207e84}.access-perm b{display:block;font-size:.84rem}.access-perm small{display:block;color:var(--access-muted);line-height:1.4;margin-top:3px}.access-perm.disabled{opacity:.55;cursor:not-allowed}
+.access-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}.access-save{border:0;border-radius:9px;background:#1e6879;color:#fff;font-weight:750;padding:11px 17px;cursor:pointer}.access-save:hover{background:#174e64}.access-save:disabled{opacity:.6;cursor:wait}.access-result{font-size:.84rem;font-weight:650}.access-result.ok{color:#16804a}.access-result.error{color:#b42318}.access-empty{padding:26px;text-align:center;color:var(--access-muted);background:#f7f9fc;border-radius:12px}
+.matrix-wrap{overflow:auto;border:1px solid var(--access-line);border-radius:12px}.access-matrix{width:100%;border-collapse:collapse;min-width:720px}.access-matrix th,.access-matrix td{padding:12px 13px;border-bottom:1px solid #edf0f5;text-align:left;font-size:.84rem}.access-matrix thead th{background:#f5f8fb;color:#596a7f;font-size:.75rem;text-transform:uppercase;letter-spacing:.045em;white-space:nowrap}.access-matrix tbody tr:hover{background:#fafcfe}.access-matrix td:first-child b{display:block}.access-matrix td:first-child small{color:var(--access-muted)}.access-matrix input{accent-color:#207e84;width:16px;height:16px}.access-role-check{display:flex;align-items:center;justify-content:center}.access-role-check input:disabled{opacity:.45}.access-star{color:#b77813;font-size:.8rem;margin-left:5px}
+@media(max-width:650px){.access-hero{padding:23px 20px}.access-card{padding:17px}.access-tabs{width:100%}.access-tab{flex:1;padding:10px 8px;font-size:.8rem}.access-card-head{display:block}}
+</style>
+<div class="access-page">
+  <section class="access-hero">
+    <h2>Permission settings</h2>
+    <p>Control access by role, then grant additional permissions to specific Manager, Staff, or Tenant accounts when their responsibilities need it.</p>
+  </section>
+
+  <div class="access-tabs" role="tablist" aria-label="Permission settings">
+    {% if user.role == 'OWNER' %}<button class="access-tab active" type="button" role="tab" aria-selected="true" onclick="showAccessPanel('individual',this)">Individual access</button>{% endif %}
+    <button class="access-tab {% if user.role != 'OWNER' %}active{% endif %}" type="button" role="tab" aria-selected="{{ 'false' if user.role == 'OWNER' else 'true' }}" onclick="showAccessPanel('roles',this)">Role permissions</button>
+  </div>
+
+  {% if user.role == 'OWNER' %}
+  <section class="access-panel active" id="individual-panel">
+    <div class="access-card">
+      <div class="access-card-head"><div><h3>Grant extra access to a user</h3><p>These grants are added on top of the permissions the selected account receives from its role.</p></div></div>
+      {% if users %}
+      <label class="access-label" for="access-user-select">Select a Manager, Staff member, or Tenant</label>
+      <select class="access-select" id="access-user-select" onchange="renderUserPermissions()">
+        <option value="">Choose an account…</option>
+        {% for account in users %}
+        <option value="{{ account.id }}" data-name="{{ account.full_name }}" data-email="{{ account.email }}" data-role="{{ account.role }}" data-status="{{ account.status }}" {% if account.id|string == user.id|string %}disabled{% endif %}>{{ account.role|replace('_',' ')|title }} · {{ account.full_name }}{% if account.email %} · {{ account.email }}{% endif %}{% if account.id|string == user.id|string %} · Your account{% endif %}</option>
+        {% endfor %}
+      </select>
+      <div class="access-user" id="access-user-card"><div class="access-avatar" id="access-avatar"></div><div><div class="access-user-name" id="access-user-name"></div><div class="access-user-meta" id="access-user-meta"></div></div></div>
+      <div id="permission-editor" class="access-empty">Select an account to review and assign its extra permissions.</div>
+      {% else %}<div class="access-empty">There are no Manager, Staff, or Tenant accounts available yet.</div>{% endif %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="access-panel {% if user.role != 'OWNER' %}active{% endif %}" id="roles-panel">
+    <div class="access-card">
+      <div class="access-card-head"><div><h3>Role-level permissions</h3><p>Changes here affect everyone assigned to that role. Gold marks a permission that can be changed.</p></div></div>
+      <div class="matrix-wrap"><table class="access-matrix"><thead><tr><th>Configurable permission</th><th>Module</th>{% for role in editable_roles %}<th>{{ role.name|title }}</th>{% endfor %}</tr></thead><tbody>
+      {% for p in configurable_perms %}<tr><td><b>{{ p.name }}</b><small>{{ p.description or '' }}</small></td><td>{{ p.module|title }}</td>
+        {% for role in editable_roles %}{% set g = matrix[role.id].get(p.code, false) %}<td><label class="access-role-check" title="Configurable role permission"><input type="checkbox" {% if g %}checked{% endif %} onchange="togglePerm('{{ role.id }}','{{ p.code }}',this)"></label></td>{% endfor %}
+      </tr>{% else %}<tr><td colspan="{{ editable_roles|length + 2 }}" class="access-empty">No configurable permissions are configured.</td></tr>{% endfor %}
+      </tbody></table></div>
+      <p class="access-hint" style="margin-top:12px">Owner permissions are fixed here. Use Individual access above to grant permissions to a specific Manager, Staff member, or Tenant.</p>
+    </div>
+  </section>
+</div>
+<script>
+const permissionCatalog = {{ permission_catalog|tojson }};
+const userGrants = {{ user_grants|tojson }};
+function showAccessPanel(name,button){
+  document.querySelectorAll('.access-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.access-tab').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-selected','false')});
+  document.getElementById(name+'-panel').classList.add('active');button.classList.add('active');button.setAttribute('aria-selected','true');
+}
+function renderUserPermissions(){
+  const select=document.getElementById('access-user-select'), option=select.options[select.selectedIndex], editor=document.getElementById('permission-editor'), userCard=document.getElementById('access-user-card');
+  if(!select.value){userCard.style.display='none';editor.className='access-empty';editor.textContent='Select an account to review and assign its extra permissions.';return}
+  const name=option.dataset.name||'User',role=option.dataset.role||'',email=option.dataset.email||'',status=option.dataset.status||'';
+  userCard.style.display='flex';document.getElementById('access-avatar').textContent=name.trim().charAt(0).toUpperCase();document.getElementById('access-user-name').textContent=name;document.getElementById('access-user-meta').textContent=[role.replaceAll('_',' '),email,status].filter(Boolean).join(' · ');
+  const grants=new Set(userGrants[select.value]||[]), groups={};
+  permissionCatalog.forEach(p=>{(groups[p.module||'General']??=[]).push(p)});
+  editor.className='';editor.innerHTML='<p class="access-hint">Select only the extra capabilities this account needs. Unchecked grants are removed when you save.</p><div class="access-groups">'+Object.entries(groups).map(([module,items])=>'<section class="access-group"><h4>'+escapeHtml(module)+'</h4>'+items.map(p=>{const fixed=p.code==='USER_ACCESS';return '<label class="access-perm '+(fixed?'disabled':'')+'"><input type="checkbox" value="'+escapeHtml(p.code)+'" '+(grants.has(p.code)?'checked':'')+' '+(fixed?'disabled':'')+'><span><b>'+escapeHtml(p.name)+(fixed?' · Protected':'')+'</b><small>'+escapeHtml(p.description||(fixed?'Account administration cannot be granted as an individual override.':''))+'</small></span></label>'}).join('')+'</section>').join('')+'</div><div class="access-actions"><button type="button" class="access-save" id="save-user-access" onclick="saveUserPermissions()">Save extra access</button><span class="access-result" id="access-result" aria-live="polite"></span></div>';
+}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function saveUserPermissions(){
+  const select=document.getElementById('access-user-select'),button=document.getElementById('save-user-access'),result=document.getElementById('access-result');
+  if(!select.value||!button)return;
+  const permissions=[...document.querySelectorAll('#permission-editor input[type=checkbox]:checked:not(:disabled)')].map(input=>input.value);
+  button.disabled=true;button.textContent='Saving…';result.className='access-result';result.textContent='';
+  try{const response=await fetch('/manager/permissions/users/'+encodeURIComponent(select.value),{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({permissions})});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Could not save access.');userGrants[select.value]=permissions;result.className='access-result ok';result.textContent='Extra access saved.'}
+  catch(error){result.className='access-result error';result.textContent=error.message||'Could not save access. Please try again.'}
+  finally{button.disabled=false;button.textContent='Save extra access'}
+}
+async function togglePerm(roleId,code,input){
+  input.disabled=true;const fd=new FormData();fd.append('role_id',roleId);fd.append('permission_code',code);fd.append('granted',input.checked?'true':'false');
+  try{const response=await fetch('/manager/permissions/toggle',{method:'POST',body:fd});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Could not update role permission.')}
+  catch(error){input.checked=!input.checked;alert(error.message||'Could not update permission. Please try again.')}
+  finally{input.disabled=false}
+}
+</script>
+{% endblock %}

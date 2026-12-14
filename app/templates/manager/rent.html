@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Rent Management{% endblock %}
+{% block page_title %}Rent Management{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Rent invoices</h2><p style="font-size:.8rem;color:var(--muted);">Balances include allocated partial payments and late fees.</p></div>{% if has_permission(current_user, 'COLLECT_RENT') %}<form method="post" action="{{ url_for('manager.overdue_rent_reminders') }}"><button class="btn btn-outline" type="submit">Send overdue reminders</button></form>{% endif %}</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Invoice #</th><th>Shop</th><th>Tenant</th><th>Amount due</th><th>Paid</th><th>Balance</th><th>Due date</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>{% for i in invoices %}<tr><td><b>{{ i.invoice_number }}</b></td><td>{{ i.shop_number }}</td><td>{{ i.tenant_name }}</td><td>₹{{ "%.2f"|format(i.amount + i.late_fee) }}</td><td>₹{{ "%.2f"|format(i.paid_amount) }}</td><td>₹{{ "%.2f"|format(i.balance_due) }}</td><td>{{ i.due_date }}</td>
+    <td>{% if can_edit_status %}<form method="post" action="{{ url_for('manager.rent_status_update', invoice_id=i.id) }}" style="display:flex;gap:6px;align-items:center"><select name="status" aria-label="Status for invoice {{ i.invoice_number }}">{% for status in ('DRAFT','SENT','PARTIAL','PAID','OVERDUE','VOIDED') %}<option value="{{ status }}" {% if i.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline" type="submit">Save</button></form>{% else %}<span class="badge badge-{% if i.display_status=='PAID' %}ok{% elif i.display_status=='OVERDUE' %}danger{% else %}warn{% endif %}">{{ i.display_status }}</span>{% endif %}</td><td><a href="{{ url_for('manager.invoices') }}" class="btn btn-sm btn-outline">Payments and receipts</a></td>
+  </tr>{% else %}<tr><td colspan="9" class="empty">No rent invoices.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% if can_customize_dashboard %}
+<style>
+.dash-edit-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;margin:0 0 15px;background:#f0f6f8;border:1px solid #dce9ec;border-radius:12px}
+.dash-edit-bar p{margin:0;color:var(--muted);font-size:.83rem}.dash-edit-tools{display:none;background:#fff;border:1px solid var(--border,#e5e9ef);border-radius:12px;padding:16px;margin:0 0 16px;box-shadow:0 8px 22px #19354a12}
+.dash-edit-tools.open{display:block}.dash-edit-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #edf0f4}.dash-edit-row:last-child{border:0}.dash-edit-row span{flex:1;font-weight:650;font-size:.86rem}.dash-edit-row button{border:1px solid #dce3eb;border-radius:7px;background:#fff;padding:5px 9px;cursor:pointer}.dash-edit-save{margin-top:13px}.dash-widget-hidden{display:none!important}
+.dash-record-edit{margin-top:6px}.dash-record-edit summary{color:#17667a;font-size:.78rem;font-weight:700;cursor:pointer}.dash-record-edit form{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding:10px 0}.dash-record-edit input,.dash-record-edit textarea,.dash-record-edit select{min-width:0;padding:8px;border:1px solid #d8e0e9;border-radius:7px;font:inherit}.dash-record-edit button{grid-column:1/-1;justify-self:start}
+</style>
+<div class="dash-edit-bar"><p>Personalize the cards shown on your dashboard.</p><button class="btn btn-outline" type="button" onclick="toggleDashboardEditor()" id="dash-edit-toggle">Customize dashboard</button></div>
+<div class="dash-edit-tools" id="dash-edit-tools"><b>Dashboard cards</b><p class="muted" style="font-size:.82rem;margin:4px 0 10px">Reorder cards or hide the ones you do not need. Changes apply only to your account.</p><div id="dash-edit-list"></div><button class="btn btn-sm dash-edit-save" type="button" onclick="saveDashboardLayout()" id="dash-edit-save">Save layout</button><span id="dash-edit-message" role="status" style="margin-left:10px;font-size:.82rem"></span></div>
+<script>
+(()=>{
+  const nodes=()=>[...document.querySelectorAll('[data-dashboard-widget]')];
+  function applyLayout(items){
+    const parent=nodes()[0]?.parentElement;if(!parent)return;
+    const byId=new Map(nodes().map(node=>[node.dataset.dashboardWidget,node]));
+    items.forEach(item=>{const node=byId.get(item.id);if(!node)return;parent.appendChild(node);node.dataset.dashboardVisible=String(item.visible);node.classList.toggle('dash-widget-hidden',!item.visible)});
+  }
+  function currentLayout(){return nodes().map(node=>({id:node.dataset.dashboardWidget,visible:node.dataset.dashboardVisible!=='false'}))}
+  function renderEditor(){
+    const list=document.getElementById('dash-edit-list');if(!list)return;
+    const names={"manager-stats":"Key figures","manager-charts":"Charts","manager-financial-summary":"Financial summary","manager-records":"Shop records","owner-stats":"Shop overview","owner-shop-records":"My shops","tenant-stats":"Rent overview","tenant-shop-info":"Shop information","tenant-tickets":"Maintenance tickets","staff-stats":"Attendance overview","staff-tickets":"Assigned tasks"};
+    list.innerHTML='';nodes().forEach((node,index)=>{const row=document.createElement('div');row.className='dash-edit-row';const check=document.createElement('input');check.type='checkbox';check.checked=node.dataset.dashboardVisible!=='false';check.setAttribute('aria-label','Show '+(names[node.dataset.dashboardWidget]||node.dataset.dashboardWidget));check.onchange=()=>{node.dataset.dashboardVisible=String(check.checked);node.classList.toggle('dash-widget-hidden',!check.checked)};const label=document.createElement('span');label.textContent=names[node.dataset.dashboardWidget]||node.dataset.dashboardWidget;const up=document.createElement('button');up.type='button';up.textContent='↑';up.title='Move up';up.disabled=index===0;up.onclick=()=>{const before=node.previousElementSibling;if(before?.hasAttribute('data-dashboard-widget'))node.parentElement.insertBefore(node,before);renderEditor()};const down=document.createElement('button');down.type='button';down.textContent='↓';down.title='Move down';down.disabled=index===nodes().length-1;down.onclick=()=>{const after=node.nextElementSibling;if(after?.hasAttribute('data-dashboard-widget'))node.parentElement.insertBefore(after,node);renderEditor()};row.append(check,label,up,down);list.appendChild(row)})
+  }
+  window.toggleDashboardEditor=()=>{const panel=document.getElementById('dash-edit-tools');panel.classList.toggle('open');renderEditor()};
+  window.saveDashboardLayout=async()=>{const button=document.getElementById('dash-edit-save'),message=document.getElementById('dash-edit-message'),layout=currentLayout();if(!layout.some(item=>item.visible)){message.textContent='Keep at least one card visible.';message.style.color='#b42318';return}button.disabled=true;button.textContent='Saving…';message.textContent='';try{const response=await fetch('/manager/dashboard/layout',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({widgets:layout})});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||'Could not save layout.');message.textContent='Layout saved.';message.style.color='#16804a'}catch(error){message.textContent=error.message||'Could not save layout.';message.style.color='#b42318'}finally{button.disabled=false;button.textContent='Save layout'}};
+  fetch('/manager/dashboard/layout',{headers:{'Accept':'application/json'}}).then(response=>response.ok?response.json():null).then(data=>{if(data?.widgets)applyLayout(data.widgets)}).catch(()=>{});
+})();
+</script>
+{% endif %}

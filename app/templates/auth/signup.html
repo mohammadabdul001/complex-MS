@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+{% block body %}
+<section class="login-card signup-card" aria-labelledby="signup-title">
+  <div class="auth-brand"><span class="login-mark" aria-hidden="true">C</span><span>ComplexMS</span></div>
+  <div class="auth-heading">
+    <h1 id="signup-title">Create your account</h1>
+    <p class="login-subtitle">Get started with your commercial complex workspace.</p>
+  </div>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+  <form method="POST" action="{{ url_for('auth.signup') }}">
+    <div class="field"><label for="signup-name">Full name</label><input id="signup-name" name="full_name" autocomplete="name" required></div>
+    <div class="field"><label for="signup-email">Email</label><input id="signup-email" name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="signup-phone">Phone number</label><input id="signup-phone" name="phone" type="tel" autocomplete="tel" required></div>
+    <div class="field"><label for="signup-role">Account role</label>
+      <select id="signup-role" name="role" required>
+        <option value="OWNER">Owner (Property Owner)</option>
+        <option value="TENANT">Tenant (Shop Occupant)</option>
+      </select>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:0.25rem;">Manager accounts are created only through initial system setup.</p>
+    </div>
+    <div class="field"><label for="signup-password">Password</label><input id="signup-password" name="password" type="password" autocomplete="new-password" required></div>
+    <div class="field"><label for="signup-confirm-password">Confirm password</label><input id="signup-confirm-password" name="confirm_password" type="password" autocomplete="new-password" required></div>
+    <button class="btn w-full" type="submit">Create account</button>
+  </form>
+  <p class="auth-switch">
+    Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+  </p>
+</section>
+{% endblock %}

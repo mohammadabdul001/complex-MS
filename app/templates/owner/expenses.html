@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block page_title %}Expenses{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Expenses</h2><p style="font-size:0.8rem;color:var(--muted);">Expenses for your shops</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Expense #</th><th>Category</th><th>Shop</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td><b>{{ r.expense_number }}</b></td><td>{{ r.category }}</td><td>{{ r.shop_number }}</td><td>₹{{ r.amount }}</td><td>{{ r.date }}</td><td><span class="badge badge-{% if r.status=='PAID' %}ok{% elif r.status=='REJECTED' %}danger{% else %}warn{% endif %}">{{ r.status }}</span></td><td>{% if r.status == 'APPROVED' and has_permission(current_user,'APPROVE_EXPENSES') %}<form method="post" action="{{ url_for('manager.expense_mark_paid',eid=r.id) }}" onsubmit="return confirm('Mark this approved expense paid?')"><button class="btn btn-sm btn-success" type="submit">Mark paid</button></form>{% elif r.status == 'PAID' %}<small>Paid {{ r.paid_at or '' }}</small>{% else %}<span class="muted">—</span>{% endif %}</td></tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No expenses.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

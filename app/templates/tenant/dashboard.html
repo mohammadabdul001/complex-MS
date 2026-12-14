@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Tenant Dashboard{% endblock %}
+{% block page_title %}Tenant Dashboard{% endblock %}
+{% block body %}
+{% include "partials/dashboard_editor.html" %}
+<div class="grid" data-dashboard-widget="tenant-stats">
+  <div class="stat"><div><div class="l">My Shop</div><div class="v">{{ stats.shop.shop_number if stats.shop else '—' }}</div></div><div class="i">▤</div></div>
+  <div class="stat"><div><div class="l">Monthly Rent</div><div class="v">₹{{ "%.0f"|format(stats.monthly_rent) }}</div></div><div class="i">₹</div></div>
+  <div class="stat"><div><div class="l">Paid Bills</div><div class="v">₹{{ "%.0f"|format(stats.paid) }}</div></div><div class="i">✓</div></div>
+  <div class="stat"><div><div class="l">Outstanding</div><div class="v" style="color:var(--danger);">₹{{ "%.0f"|format(stats.outstanding) }}</div></div><div class="i">◷</div></div>
+</div>
+{% if stats.shop %}
+<div class="card" data-dashboard-widget="tenant-shop-info" style="margin-top:1rem;">
+  <p><b>{{ stats.shop.name }}</b> — {{ stats.shop.shop_number }}, Floor {{ stats.shop.floor }}, {{ stats.shop.shop_type }}</p>
+  <p style="font-size:0.85rem;color:var(--muted);">Monthly rent: ₹{{ "%.0f"|format(stats.shop.monthly_rent) }} | Deposit: ₹{{ "%.0f"|format(stats.shop.security_deposit) }}</p>
+</div>
+{% endif %}
+{% if not stats.shop %}<div class="card" style="margin-top:1rem;"><b>No shop is linked to your account yet.</b><p style="color:var(--muted);margin-bottom:0;">Your shop rent, invoices, and shop-specific records will appear here after the owner assigns a shop.</p></div>{% endif %}
+{% if has_permission(current_user,'MAINTENANCE') or has_permission(current_user,'CREATE_MAINTENANCE_TICKETS') %}<div class="card" data-dashboard-widget="tenant-tickets" style="margin-top:1rem;">
+  <div class="toolbar"><div><h3 style="margin:0">My maintenance tickets</h3><p style="font-size:.82rem;color:var(--muted);margin:.3rem 0 0;">Track requests and status updates</p></div>{% if has_permission(current_user,'CREATE_MAINTENANCE_TICKETS') %}<a class="btn btn-sm" href="{{ url_for('tenant.maintenance_requests') }}#new-ticket">New ticket</a>{% endif %}</div>
+  <div class="table-wrap"><table><thead><tr><th>Ticket #</th><th>Shop</th><th>Category</th><th>Priority</th><th>Status</th><th>Created</th>{% if can_edit_dashboard_records %}<th>Dashboard edit</th>{% endif %}</tr></thead>
+    <tbody>{% for t in tickets %}
+      <tr><td><b>{{ t.ticket_number }}</b></td><td>{{ t.shop_number }}</td><td>{{ t.category or '—' }}</td><td>{{ t.priority }}</td><td><span class="badge badge-{% if t.status=='COMPLETED' %}ok{% else %}warn{% endif %}">{{ t.status }}</span></td><td>{{ t.created_at }}</td>
+        {% if can_edit_dashboard_records %}<td>{% if t.status == 'OPEN' %}<details class="dash-record-edit"><summary>Edit record</summary><form method="post" action="{{ url_for('tenant.dashboard_ticket_update',tid=t.id) }}"><input name="category" value="{{ t.category or '' }}" required aria-label="Category"><select name="priority" aria-label="Priority">{% for level in ['LOW','MEDIUM','HIGH','URGENT'] %}<option value="{{ level }}" {% if t.priority==level %}selected{% endif %}>{{ level }}</option>{% endfor %}</select><textarea name="description" required aria-label="Description">{{ t.description }}</textarea><button class="btn btn-sm" type="submit">Save ticket</button></form></details>{% else %}<span class="muted">Locked after assignment</span>{% endif %}</td>{% endif %}
+      </tr>
+    {% else %}<tr><td colspan="{% if can_edit_dashboard_records %}7{% else %}6{% endif %}" class="empty">No maintenance tickets.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Manager Dashboard{% endblock %}
+{% block page_title %}Manager Dashboard{% endblock %}
+{% block body %}
+{% include "partials/dashboard_editor.html" %}
+<div class="toolbar">
+  <div><h2 style="font-size:1.1rem;">Overview</h2><p style="font-size:0.8rem;color:var(--muted);">Commercial complex at a glance</p></div>
+  <div></div>
+</div>
+<div class="grid" data-dashboard-widget="manager-stats">
+  <div class="stat"><div><div class="l">Total Shops</div><div class="v">{{ stats.total_shops }}</div></div><div class="i">▤</div></div>
+  <div class="stat"><div><div class="l">Occupied</div><div class="v">{{ stats.occupied_shops }}</div></div><div class="i">▦</div></div>
+  <div class="stat"><div><div class="l">Vacant</div><div class="v">{{ stats.vacant_shops }}</div></div><div class="i">◻</div></div>
+  <div class="stat"><div><div class="l">Owners</div><div class="v">{{ stats.total_owners }}</div></div><div class="i">♙</div></div>
+  <div class="stat"><div><div class="l">Tenants</div><div class="v">{{ stats.total_tenants }}</div></div><div class="i">♟</div></div>
+  <div class="stat"><div><div class="l">Staff</div><div class="v">{{ stats.total_staff }}</div></div><div class="i">☺</div></div>
+  <div class="stat"><div><div class="l">Rent Collected</div><div class="v">₹{{ "%.0f"|format(stats.rent_collected) }}</div></div><div class="i">₹</div></div>
+  <div class="stat"><div><div class="l">Pending Rent</div><div class="v" style="color:var(--danger);">₹{{ "%.0f"|format(stats.pending_rent) }}</div></div><div class="i">◷</div></div>
+  <div class="stat"><div><div class="l">Total Expenses</div><div class="v">₹{{ "%.0f"|format(stats.total_expenses) }}</div></div><div class="i">◇</div></div>
+  <div class="stat"><div><div class="l">Pending Expenses</div><div class="v" style="color:var(--warning);">₹{{ "%.0f"|format(stats.pending_expenses) }}</div></div><div class="i">⚠</div></div>
+  <div class="stat"><div><div class="l">Maintenance Tickets</div><div class="v">{{ stats.total_tickets }}</div></div><div class="i">⚒</div></div>
+  <div class="stat"><div><div class="l">Pending Tickets</div><div class="v" style="color:var(--warning);">{{ stats.pending_tickets }}</div></div><div class="i">⚠</div></div>
+</div>
+
+<div data-dashboard-widget="manager-charts" style="display:grid;grid-template-columns:2fr 1fr;gap:1rem;margin-top:1rem;">
+  <div class="card">
+    <div style="height:260px;">
+      <canvas id="revChart"></canvas>
+    </div>
+  </div>
+  <div class="card">
+    <div style="height:260px;">
+      <canvas id="occChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="card" data-dashboard-widget="manager-financial-summary" style="margin-top:1rem;">
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+    <div><div class="l" style="font-size:0.75rem;">Net Position</div><div class="v" style="color:{% if stats.rent_collected >= stats.total_expenses %}var(--success){% else %}var(--danger){% endif %};">₹{{ "%.0f"|format(stats.rent_collected - stats.total_expenses) }}</div></div>
+    <div><div class="l" style="font-size:0.75rem;">Collection Rate</div><div class="v" style="color:var(--primary);">{% if stats.rent_collected + stats.pending_rent > 0 %}{{ "%.0f"|format(stats.rent_collected*100/(stats.rent_collected+stats.pending_rent)) }}%{% else %}0%{% endif %}</div></div>
+  </div>
+</div>
+<div class="card" data-dashboard-widget="manager-records" style="margin-top:1rem;">
+  <h3 style="margin-top:0">Recently updated shops</h3>
+  <div class="table-wrap"><table><thead><tr><th>Shop</th><th>Name</th><th>Floor</th><th>Status</th>{% if can_edit_dashboard_records %}<th>Dashboard edit</th>{% endif %}</tr></thead><tbody>
+  {% for shop in dashboard_shops %}<tr><td>{{ shop.shop_number }}</td><td>{{ shop.name }}</td><td>{{ shop.floor }}</td><td>{{ shop.status|replace('_',' ')|title }}</td>
+    {% if can_edit_dashboard_records %}<td><details class="dash-record-edit"><summary>Edit record</summary><form method="post" action="{{ url_for('manager.dashboard_shop_update',sid=shop.id) }}"><input name="name" value="{{ shop.name }}" required aria-label="Shop name"><input name="floor" value="{{ shop.floor }}" required aria-label="Floor"><button class="btn btn-sm" type="submit">Save shop</button></form></details></td>{% endif %}
+  </tr>{% else %}<tr><td class="empty" colspan="{% if can_edit_dashboard_records %}5{% else %}4{% endif %}">No shop records available.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const revCtx = document.getElementById('revChart').getContext('2d');
+new Chart(revCtx, { type:'bar', data: { labels:{{ chart_labels|tojson }}, datasets:[{label:'Rent received',data:{{ chart_rent|tojson }},backgroundColor:'#0f5132'},{label:'Expenses paid',data:{{ chart_expenses|tojson }},backgroundColor:'#b91c1c'}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top'}}} });
+const occCtx = document.getElementById('occChart').getContext('2d');
+new Chart(occCtx, { type:'doughnut', data: { labels:['Occupied','Vacant'], datasets:[{data:[{{ stats.occupied_shops }}, {{ stats.vacant_shops }}],backgroundColor:['#0f5132','#b91c1c']}]}, options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}} });
+</script>
+{% endblock %}

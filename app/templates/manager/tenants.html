@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Tenants{% endblock %}
+{% block page_title %}Tenant Management{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Tenants</h2><p style="font-size:0.8rem;color:var(--muted);">Shop occupants and leases</p></div>
+</div>
+{% if has_permission(current_user, 'ADD_MODIFY_ALL_RECORDS') %}<details class="card inline-add" id="add-tenant"><summary>Add tenant details</summary>
+  <form method="POST" action="{{ url_for('manager.tenant_add') }}" class="form-grid">
+    <div class="field"><label>Full name</label><input name="full_name" autocomplete="name" required></div>
+    <div class="field"><label>Email</label><input name="email" type="email" autocomplete="email" required></div>
+    <div class="field"><label>Phone</label><input name="phone" type="tel" required></div>
+    <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password" placeholder="Leave blank for default password"></div>
+    <div class="form-actions"><button class="btn" type="submit">Save Tenant</button><button class="btn btn-outline" type="reset">Clear</button></div>
+  </form>
+</details>{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Shop</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for t in tenants %}
+      <tr>
+        <td><b>{{ t.full_name }}</b></td>
+        <td>{{ t.email }}</td>
+        <td>{{ t.phone or '—' }}</td>
+        <td><span class="badge badge-{% if t.status=='ACTIVE'%}ok{% else %}warn{% endif %}">{{ t.status }}</span></td>
+        <td>{{ t.shop_id or '—' }}</td>
+        <td>
+          {% if t.status=='ACTIVE' %}<form method="POST" action="{{ url_for('manager.user_suspend', uid=t.id) }}" style="display:inline;" onsubmit="return confirm('Suspend this tenant?')"><button class="btn btn-sm btn-danger">Suspend</button></form>
+          {% else %}<form method="POST" action="{{ url_for('manager.user_activate', uid=t.id) }}" style="display:inline;"><button class="btn btn-sm btn-success">Activate</button></form>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty">No tenants.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>if(location.hash==='#add-tenant')document.getElementById('add-tenant')?.setAttribute('open','');</script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Add Owner{% endblock %}
+{% block page_title %}Add Owner{% endblock %}
+{% block body %}
+<div class="card" style="max-width:520px;">
+  <form method="POST" class="form-grid">
+    <div class="field"><label>Full name</label><input name="full_name" required></div>
+    <div class="field"><label>Email</label><input name="email" type="email" required></div>
+    <div class="field"><label>Phone</label><input name="phone" required></div>
+    <div class="field"><label>Password</label><input name="password" placeholder="Auto-generated if blank"></div>
+    <div class="form-actions">
+      <button class="btn" type="submit">Add Owner</button>
+      <a href="{{ url_for('manager.owners') }}" class="btn btn-outline">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

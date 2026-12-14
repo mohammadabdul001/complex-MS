@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Lease Agreements{% endblock %}
+{% block page_title %}Lease Agreements{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Lease Agreements</h2><p style="font-size:0.8rem;color:var(--muted);">Rental or lease agreements</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Agreement #</th><th>Shop</th><th>Owner</th><th>Tenant</th><th>Start</th><th>End</th><th>Monthly Rent</th><th>Deposit</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for l in leases %}
+      <tr>
+        <td><b>{{ l.agreement_number }}</b></td>
+        <td>{{ l.shop_number }}</td>
+        <td>{{ l.owner_name }}</td>
+        <td>{{ l.tenant_name }}</td>
+        <td>{{ l.start_date }}</td>
+        <td>{{ l.end_date }}</td>
+        <td>₹{{ l.monthly_rent }}</td>
+        <td>₹{{ l.deposit }}</td>
+        <td><span class="badge badge-{% if l.status=='ACTIVE'%}ok{% else %}warn{% endif %}">{{ l.status }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9" class="empty">No leases.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

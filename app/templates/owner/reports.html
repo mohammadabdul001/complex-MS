@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Financial Reports{% endblock %}
+{% block page_title %}Financial Reports{% endblock %}
+{% block body %}
+<style>
+.owner-report{color:#182b44}.owner-report-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px;border-radius:16px;background:linear-gradient(115deg,#183954,#176d73);color:white;margin-bottom:18px}.owner-report-hero h2{margin:0 0 6px}.owner-report-hero p{margin:0;color:#d7e8ec;font-size:.88rem}.owner-report-filter{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.owner-report-filter .field{margin:0}.owner-report-filter label{color:#e4f1f3}.owner-report-filter input{border:1px solid #ffffff55;background:#ffffff12;color:white;padding:9px;border-radius:8px}.owner-report-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:18px}.owner-report-kpi,.owner-report-card{background:white;border:1px solid #e3eaf1;border-radius:14px;padding:16px;box-shadow:0 5px 18px #1e38520a}.owner-report-kpi small{display:block;color:#6c7b90;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em}.owner-report-kpi strong{display:block;font-size:1.25rem;margin-top:8px}.owner-report-card{margin-bottom:16px}.owner-report-card h3{margin:0 0 12px;font-size:1rem}.owner-report-ledger{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.owner-report-ledger>div{background:#f5f8fb;border-radius:10px;padding:14px}.owner-report-ledger strong{display:block;margin-top:6px}.owner-report table{width:100%;border-collapse:collapse}.owner-report th,.owner-report td{text-align:left;padding:11px;border-bottom:1px solid #eef1f4;font-size:.83rem}.owner-report th{background:#f6f8fb;color:#5e6d80;text-transform:uppercase;font-size:.71rem;letter-spacing:.05em}@media(max-width:720px){.owner-report-hero{display:block;padding:18px}.owner-report-filter{margin-top:16px}.owner-report-card{padding:13px}}
+</style>
+<main class="owner-report">
+  <section class="owner-report-hero">
+    <div><h2>Live financial overview</h2><p>Review collections, refunds, expenses, payroll, and ledger activity for the selected dates.</p></div>
+    <form method="get" class="owner-report-filter">
+      <div class="field"><label for="owner-report-start">From</label><input id="owner-report-start" type="date" name="start" value="{{ start_date }}" required></div>
+      <div class="field"><label for="owner-report-end">To</label><input id="owner-report-end" type="date" name="end" value="{{ end_date }}" required></div>
+      <button class="btn" type="submit">Update report</button>
+      <a class="btn btn-outline" href="{{ url_for('manager.reports_export',start=start_date,end=end_date) }}" style="color:white;border-color:#ffffff80;">Download CSV</a>
+    </form>
+  </section>
+  <section class="owner-report-kpis">
+    <article class="owner-report-kpi"><small>Rent received</small><strong>₹{{ "%.2f"|format(report.received) }}</strong></article>
+    <article class="owner-report-kpi"><small>Refunds</small><strong>₹{{ "%.2f"|format(report.refunded) }}</strong></article>
+    <article class="owner-report-kpi"><small>Expenses paid</small><strong>₹{{ "%.2f"|format(report.expenses) }}</strong></article>
+    <article class="owner-report-kpi"><small>Payroll paid</small><strong>₹{{ "%.2f"|format(report.payroll) }}</strong></article>
+    <article class="owner-report-kpi"><small>Net cash movement</small><strong>₹{{ "%.2f"|format(report.net_cash) }}</strong></article>
+    <article class="owner-report-kpi"><small>Outstanding rent</small><strong>₹{{ "%.2f"|format(report.outstanding) }}</strong></article>
+  </section>
+  <section class="owner-report-card">
+    <h3>Posted accounting ledger</h3>
+    <div class="owner-report-ledger"><div>Income account activity<strong>₹{{ "%.2f"|format(report.ledger_income) }}</strong></div><div>Expense account activity<strong>₹{{ "%.2f"|format(report.ledger_expenses) }}</strong></div></div>
+    <p style="font-size:.77rem;color:#6c7b90;margin:11px 0 0;">Ledger figures include posted journal entries. Cash totals use rent payment and paid expense records.</p>
+  </section>
+  <section class="owner-report-card">
+    <h3>Cash activity</h3>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Reference</th><th>Activity</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+      {% for item in report.activity %}<tr><td>{{ item.date }}</td><td><b>{{ item.reference }}</b></td><td>{{ item.description }}</td><td>₹{{ "%.2f"|format(item.amount) }}</td><td>{{ item.status|title }}</td></tr>
+      {% else %}<tr><td colspan="5" class="empty">No payments or paid expenses in this date range.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="owner-report-card"><h3>Data exports</h3><p style="font-size:.84rem;color:#6c7b90;">Download source records for further review.</p><a class="btn btn-outline" href="{{ url_for('api.export_rent') }}">Rent CSV</a> <a class="btn btn-outline" href="{{ url_for('api.export_shops') }}">Shops CSV</a></section>
+</main>
+{% endblock %}

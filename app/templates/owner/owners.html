@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Owners{% endblock %}
+{% block page_title %}Owners{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Property owners</h2><p style="font-size:0.8rem;color:var(--muted);">Owner accounts and their shop ownership records</p></div>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Shop</th><th>Ownership %</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for owner in rows %}
+      <tr>
+        <td><b>{{ owner.full_name }}</b></td>
+        <td>{{ owner.email }}</td>
+        <td>{{ owner.phone or '—' }}</td>
+        <td><span class="badge badge-{% if owner.status == 'ACTIVE' %}ok{% else %}warn{% endif %}">{{ owner.status }}</span></td>
+        <td>{{ owner.shop_number or '—' }}</td>
+        <td>{{ owner.ownership_percentage if owner.ownership_percentage is not none else '—' }}{% if owner.ownership_percentage is not none %}%{% endif %}</td>
+        <td><a class="btn btn-sm btn-outline" href="{{ url_for('owner.profile_edit',uid=owner.id) }}">Edit Profile</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty">No owner records found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

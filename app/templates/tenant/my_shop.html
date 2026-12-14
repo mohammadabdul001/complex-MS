@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}My Shop{% endblock %}
+{% block page_title %}My Shop{% endblock %}
+{% block body %}
+{% if shop %}
+<div class="card">
+  <h3>{{ shop.name }}</h3>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+    <div><div class="l">Shop Number</div><div class="v">{{ shop.shop_number }}</div></div>
+    <div><div class="l">Floor</div><div class="v">{{ shop.floor }}</div></div>
+    <div><div class="l">Wing</div><div class="v">{{ shop.wing or '—' }}</div></div>
+    <div><div class="l">Type</div><div class="v">{{ shop.shop_type }}</div></div>
+    <div><div class="l">Area (sq ft)</div><div class="v">{{ shop.area_sq_ft }}</div></div>
+    <div><div class="l">Monthly Rent</div><div class="v">₹{{ shop.monthly_rent }}</div></div>
+    <div><div class="l">Security Deposit</div><div class="v">₹{{ shop.security_deposit }}</div></div>
+    <div><div class="l">Status</div><div class="v"><span class="badge badge-{% if shop.status=='OCCUPIED'%}ok{% else %}warn{% endif %}">{{ shop.status }}</span></div></div>
+  </div>
+  {% if shop.description %}
+  <p style="margin-top:1rem;"><b>Description:</b> {{ shop.description }}</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><div class="empty">No shop assigned to you.</div></div>
+{% endif %}
+{% endblock %}

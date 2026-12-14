@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block page_title %}Expenses{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><h2>Expenses</h2><p style="font-size:0.8rem;color:var(--muted);">Expense management and approval</p></div>
+  
+</div>
+{% if has_permission(current_user, 'EXPENSES') %}
+<details class="card inline-add" id="add-expense"><summary>Submit an expense</summary>
+  <form method="POST" action="{{ url_for('manager.expense_add') }}" class="form-grid">
+    <div class="field"><label>Category</label><select name="category_id" required><option value="">Select category</option>{% for category in cats %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Shop</label><select name="shop_id" required><option value="">Select shop</option>{% for shop in shops %}<option value="{{ shop.id }}">{{ shop.shop_number }} — {{ shop.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Amount (₹)</label><input name="amount" type="number" min="0.01" step="0.01" required></div>
+    <div class="field"><label>Date</label><input name="date" type="date" required></div>
+    <div class="field"><label>Description</label><input name="description" maxlength="1000" required></div>
+    <div class="field"><label>Vendor</label><input name="vendor"></div>
+    <div class="form-actions"><button class="btn" type="submit">Submit Expense</button><button class="btn btn-outline" type="reset">Clear</button></div>
+  </form>
+</details>
+{% endif %}
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Expense #</th><th>Category</th><th>Shop</th><th>Amount</th><th>Date</th><th>Vendor</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for e in rows %}
+      <tr>
+        <td><b>{{ e.expense_number }}</b></td>
+        <td>{{ e.category }}</td>
+        <td>{{ e.shop_number }}</td>
+        <td>₹{{ e.amount }}</td>
+        <td>{{ e.date }}</td>
+        <td>{{ e.vendor or '—' }}</td>
+        <td><span class="badge badge-{% if e.status=='APPROVED'%}ok{% elif e.status=='REJECTED'%}danger{% else %}warn{% endif %}">{{ e.status }}</span></td>
+        <td>
+          {% if e.status=='APPROVED' and current_user.role=='OWNER' and has_permission(current_user,'APPROVE_EXPENSES') %}<form method="post" action="{{ url_for('manager.expense_mark_paid',eid=e.id) }}" style="display:inline;" onsubmit="return confirm('Mark this approved expense as paid?')"><button class="btn btn-sm btn-success">Mark paid</button></form>{% elif e.status=='PAID' %}<small>Paid {{ e.paid_at or '' }}</small>{% endif %}
+          {% if e.status=='PENDING' and has_permission(current_user,'APPROVE_EXPENSES') %}
+            <form method="POST" action="{{ url_for('manager.expense_approve', eid=e.id) }}" style="display:inline;" onsubmit="return confirm('Approve expense?')"><button class="btn btn-sm btn-success">Approve</button></form>
+            <form method="POST" action="{{ url_for('manager.expense_reject', eid=e.id) }}" style="display:inline;" onsubmit="return confirm('Reject expense?')"><button class="btn btn-sm btn-danger">Reject</button></form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">No expenses.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<script>if(location.hash==='#add-expense')document.getElementById('add-expense')?.setAttribute('open','');</script>
+{% endblock %}

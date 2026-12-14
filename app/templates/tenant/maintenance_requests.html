@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Requests{% endblock %}
+{% block page_title %}Maintenance Requests{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Maintenance requests</h2><p style="font-size:.8rem;color:var(--muted);">Submit issues and follow assignment, due dates, and updates.</p></div></div>
+<details class="card inline-add" id="new-ticket"><summary>Create a maintenance ticket</summary>
+  {% if shop %}<form method="post" action="{{ url_for('tenant.maintenance_add') }}" class="form-grid">
+    <div class="field"><label>Ticket number</label><input value="{{ ticket_number }}" readonly></div><div class="field"><label>Shop</label><input value="{{ shop.shop_number }} — {{ shop.name }}" readonly></div>
+    <div class="field"><label>Category</label><input name="category" maxlength="100" required></div><div class="field"><label>Priority</label><select name="priority">{% for value in ['LOW','MEDIUM','HIGH','URGENT'] %}<option value="{{ value }}" {% if value=='MEDIUM' %}selected{% endif %}>{{ value|title }}</option>{% endfor %}</select></div>
+    <div class="field" style="grid-column:1/-1"><label>Description</label><textarea name="description" rows="3" maxlength="1000" required></textarea></div><button class="btn" type="submit">Create ticket</button>
+  </form>{% else %}<p class="empty">No shop is assigned to your account.</p>{% endif %}
+</details>
+<div class="table-wrap"><table><thead><tr><th>Ticket</th><th>Shop</th><th>Priority</th><th>Status / Due</th><th>History</th><th>Attachments</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td><b>{{ r.ticket_number }}</b><small style="display:block;color:var(--muted);">{{ r.category or 'Maintenance' }} · {{ r.created_at }}</small>{% if r.status=='OPEN' %}<details><summary style="cursor:pointer;color:var(--primary);font-size:.78rem;">Edit request</summary><form method="post" action="{{ url_for('tenant.dashboard_ticket_update',tid=r.id) }}" class="form-grid" style="min-width:240px;padding:7px 0;"><input name="category" value="{{ r.category or '' }}" required><select name="priority">{% for value in ['LOW','MEDIUM','HIGH','URGENT'] %}<option value="{{ value }}" {% if r.priority==value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select><textarea name="description" required>{{ r.description }}</textarea><button class="btn btn-sm" type="submit">Save</button></form></details>{% endif %}</td>
+    <td>{{ r.shop_number }}</td><td><span class="badge badge-{{ 'warn' if r.priority in ('HIGH','URGENT') else 'info' }}">{{ r.priority }}</span></td><td><span class="badge badge-{% if r.status=='COMPLETED' %}ok{% else %}warn{% endif %}">{{ r.status|replace('_',' ')|title }}</span><small style="display:block;">Due {{ r.due_date or 'not set' }}</small></td>
+    <td><details><summary>{{ r.history|length }} update(s)</summary>{% for event in r.history %}<small style="display:block;padding:4px 0;">{{ event.created_at }} · {{ event.from_status or 'Created' }} → {{ event.to_status }} · {{ event.full_name or 'System' }}{% if event.note %} · {{ event.note }}{% endif %}</small>{% endfor %}</details></td>
+    <td>{% for file in r.attachments %}<a style="display:block;font-size:.8rem;" href="{{ url_for('manager.maintenance_attachment_download',attachment_id=file.id) }}">{{ file.file_name }}</a>{% endfor %}<form method="post" enctype="multipart/form-data" action="{{ url_for('manager.maintenance_attachment_add',ticket_id=r.id) }}" style="margin-top:6px;"><input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.txt" required><button class="btn btn-sm btn-outline" type="submit">Upload</button></form></td>
+  </tr>{% else %}<tr><td colspan="6" class="empty">No maintenance requests.</td></tr>{% endfor %}
+</tbody></table></div>
+<script>if(location.hash==='#new-ticket')document.getElementById('new-ticket')?.setAttribute('open','');</script>
+{% endblock %}

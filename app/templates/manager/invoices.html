@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Rent Invoices{% endblock %}
+{% block page_title %}Rent Invoices{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>Rent Invoices</h2><p style="font-size:0.8rem;color:var(--muted);">Invoices, partial payments, and balances</p></div></div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Invoice #</th><th>Shop</th><th>Tenant</th><th>Rent</th><th>Late fee</th><th>Paid</th><th>Balance</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>{% for i in invoices %}<tr>
+    <td><b>{{ i.invoice_number }}</b></td><td>{{ i.shop_number }}</td><td>{{ i.tenant_name }}</td>
+    <td>₹{{ "%.2f"|format(i.amount) }}</td><td>₹{{ "%.2f"|format(i.late_fee) }}</td>
+    <td>₹{{ "%.2f"|format(i.paid_amount) }}</td><td><b>₹{{ "%.2f"|format(i.balance_due) }}</b></td><td>{{ i.due_date }}</td>
+    <td><span class="badge badge-{% if i.display_status=='PAID' %}ok{% elif i.display_status=='OVERDUE' %}danger{% else %}warn{% endif %}">{{ i.display_status }}</span></td>
+    <td style="min-width:170px;">
+      {% if i.paid_amount > 0 %}<button type="button" class="btn btn-sm btn-outline receipt-download" data-url="{{ url_for('manager.invoice_receipt', invoice_id=i.id) }}">Receipt</button>{% endif %}
+      {% if can_collect and i.balance_due > 0 and i.status not in ('DRAFT','VOIDED') %}<details style="margin-top:6px;"><summary style="cursor:pointer;color:var(--primary);font-size:.8rem;">Record payment</summary><form method="post" action="{{ url_for('manager.invoice_payment_add',invoice_id=i.id) }}" class="form-grid" style="min-width:240px;padding:8px 0;">
+        <div class="field"><label>Amount (₹)</label><input type="number" name="amount" min="0.01" max="{{ '%.2f'|format(i.balance_due) }}" step="0.01" required></div>
+        <div class="field"><label>Method</label><select name="method" required><option value="CASH">Cash</option><option value="BANK_TRANSFER">Bank transfer</option><option value="UPI">UPI</option><option value="CARD">Card</option><option value="CHEQUE">Cheque</option><option value="OTHER">Other</option></select></div>
+        <div class="field"><label>Reference</label><input name="reference" maxlength="255" placeholder="Optional transaction ID"></div>
+        <button class="btn btn-sm" type="submit">Save payment</button>
+      </form></details>{% endif %}
+    </td>
+  </tr>{% else %}<tr><td colspan="10" class="empty">No invoices.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div id="receipt-error" role="alert" aria-live="polite" style="display:none;color:#a12b2b;margin-top:.75rem;"></div>
+<script>
+document.querySelectorAll('.receipt-download').forEach(button=>button.addEventListener('click',async()=>{
+  if(button.disabled)return;const error=document.getElementById('receipt-error'),original=button.textContent;error.style.display='none';button.disabled=true;button.textContent='Generating…';
+  try{const response=await fetch(button.dataset.url,{credentials:'same-origin'});if(!response.ok)throw new Error('Receipt generation failed.');const blob=await response.blob();if(blob.type!=='application/pdf')throw new Error('The server did not return a PDF.');const disposition=response.headers.get('Content-Disposition')||'',match=disposition.match(/filename="?([^";]+)"?/i),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=match?match[1]:'Receipt.pdf';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url)}catch(e){error.textContent=e.message||'Receipt generation failed.';error.style.display='block'}finally{button.disabled=false;button.textContent=original}
+}));
+</script>
+{% endblock %}

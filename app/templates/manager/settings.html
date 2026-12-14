@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block page_title %}System Settings{% endblock %}
+{% block body %}
+<div class="toolbar"><div><h2>System Settings</h2><p style="font-size:0.8rem;color:var(--muted);">Application configuration</p></div></div>
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>Key</th><th>Value</th><th>Category</th><th>Updated</th></tr></thead>
+    <tbody>
+      {% for s in rows %}
+      <tr>
+        <td><b>{{ s.key }}</b></td>
+        <td>{{ s.value }}</td>
+        <td>{{ s.category or '—' }}</td>
+        <td>{{ s.updated_at }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4" class="empty">No settings.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

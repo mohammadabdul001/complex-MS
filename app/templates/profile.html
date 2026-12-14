@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Profile Settings{% endblock %}
+{% block page_title %}Profile Settings{% endblock %}
+{% block body %}
+<section class="card" style="max-width:720px;">
+  <div style="margin-bottom:18px;">
+    <h2 style="font-size:1.15rem;margin:0 0 5px;">Your account</h2>
+    <p style="font-size:.86rem;color:var(--muted);margin:0;">Review the profile information associated with your sign-in.</p>
+  </div>
+  {% if can_edit_profile %}
+  <form method="post" action="{{ url_for('owner.profile') }}">
+    <div class="form-grid">
+      <div class="field"><label for="profile-name">Full name</label><input id="profile-name" name="full_name" value="{{ user.full_name }}" required></div>
+      <div class="field"><label for="profile-email">Email</label><input id="profile-email" value="{{ user.email }}" readonly></div>
+      <div class="field"><label for="profile-phone">Phone</label><input id="profile-phone" name="phone" value="{{ user.phone or '' }}"></div>
+      <div class="field"><label for="profile-role">Role</label><input id="profile-role" value="{{ user.role|title }}" readonly></div>
+      <div class="field"><label for="profile-status">Account status</label><input id="profile-status" value="{{ user.status|title }}" readonly></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;"><button type="submit" class="btn">Save profile</button><a href="{{ url_for('owner.profiles') }}" class="btn btn-outline">Manage user profiles</a></div>
+  </form>
+  {% else %}
+  <div class="form-grid">
+    <div class="field"><label for="profile-name">Full name</label><input id="profile-name" value="{{ user.full_name }}" readonly></div>
+    <div class="field"><label for="profile-email">Email</label><input id="profile-email" value="{{ user.email }}" readonly></div>
+    <div class="field"><label for="profile-phone">Phone</label><input id="profile-phone" value="{{ user.phone or '—' }}" readonly></div>
+    <div class="field"><label for="profile-role">Role</label><input id="profile-role" value="{{ user.role|title }}" readonly></div>
+    <div class="field"><label for="profile-status">Account status</label><input id="profile-status" value="{{ user.status|title }}" readonly></div>
+  </div>
+  <p style="font-size:.8rem;color:var(--muted);margin:14px 0 0;">Profile details can only be changed by an Owner.</p>
+  {% endif %}
+</section>
+{% endblock %}

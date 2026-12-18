@@ -61,14 +61,21 @@ def profile_edit(uid):
 @require_role("MANAGER", "OWNER")
 def dashboard():
     u = O()
-    shops = query_all("SELECT s.* FROM shop s JOIN shop_owner so ON so.shop_id=s.id WHERE so.owner_id=%s AND s.deleted_at IS NULL", (u["id"],))
+    shops = query_all("""
+        SELECT s.*,
+               EXISTS(SELECT 1 FROM shop_owner so WHERE so.shop_id=s.id AND so.owner_id=%s) AS is_assigned
+        FROM shop s
+        WHERE s.deleted_at IS NULL
+        ORDER BY s.shop_number
+    """, (u["id"],))
     occupied = [s for s in shops if s["status"] == "OCCUPIED"]
+    vacant = [s for s in shops if s["status"] == "AVAILABLE"]
     monthly_rent = sum(float(s["monthly_rent"]) for s in shops)
     stats = {
         "total_shops": len(shops),
-        "my_shops": len(shops),
+        "my_shops": sum(1 for s in shops if s["is_assigned"]),
         "occupied": len(occupied),
-        "vacant": len(shops) - len(occupied),
+        "vacant": len(vacant),
         "monthly_rent": monthly_rent,
     }
     return render_template("owner/dashboard.html", user=u, stats=stats, shops=shops,

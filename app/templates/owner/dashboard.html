@@ -3,8 +3,10 @@
 {% block page_title %}Owner Dashboard{% endblock %}
 {% block body %}
 {% include "partials/dashboard_editor.html" %}
+<div class="toolbar"><p style="color:var(--muted)">Portfolio totals cover all active shops. Shop details can only be edited when assigned to you.</p></div>
 <div class="grid" data-dashboard-widget="owner-stats">
   <div class="stat"><div><div class="l">Total Shops</div><div class="v">{{ stats.total_shops }}</div></div><div class="i">▤</div></div>
+  <div class="stat"><div><div class="l">My Assigned Shops</div><div class="v">{{ stats.my_shops }}</div></div><div class="i">⌂</div></div>
   <div class="stat"><div><div class="l">Occupied</div><div class="v">{{ stats.occupied }}</div></div><div class="i">▦</div></div>
   <div class="stat"><div><div class="l">Vacant</div><div class="v">{{ stats.vacant }}</div></div><div class="i">◻</div></div>
   <div class="stat"><div><div class="l">Monthly Rent</div><div class="v">₹{{ "%.0f"|format(stats.monthly_rent) }}</div></div><div class="i">₹</div></div>
@@ -14,9 +16,9 @@
     <thead><tr><th>Shop #</th><th>Name</th><th>Floor</th><th>Status</th><th>Monthly Rent</th>{% if can_edit_dashboard_records %}<th>Dashboard edit</th>{% endif %}</tr></thead>
     <tbody>{% for s in shops %}
       <tr><td><b>{{ s.shop_number }}</b></td><td>{{ s.name }}</td><td>{{ s.floor }}</td><td><span class="badge badge-{% if s.status=='OCCUPIED' %}ok{% else %}warn{% endif %}">{{ s.status }}</span></td><td>₹{{ s.monthly_rent }}</td>
-        {% if can_edit_dashboard_records %}<td><details class="dash-record-edit"><summary>Edit record</summary><form method="post" action="{{ url_for('owner.dashboard_shop_update',sid=s.id) }}"><input name="name" value="{{ s.name }}" required aria-label="Shop name"><input name="floor" value="{{ s.floor }}" required aria-label="Floor"><button class="btn btn-sm" type="submit">Save shop</button></form></details></td>{% endif %}
+        {% if can_edit_dashboard_records %}<td>{% if s.is_assigned %}<details class="dash-record-edit"><summary>Edit record</summary><form method="post" action="{{ url_for('owner.dashboard_shop_update',sid=s.id) }}"><input name="name" value="{{ s.name }}" required aria-label="Shop name"><input name="floor" value="{{ s.floor }}" required aria-label="Floor"><button class="btn btn-sm" type="submit">Save shop</button></form></details>{% else %}View only{% endif %}</td>{% endif %}
       </tr>
-    {% else %}<tr><td colspan="{% if can_edit_dashboard_records %}6{% else %}5{% endif %}" class="empty">No shops assigned.</td></tr>{% endfor %}</tbody>
+    {% else %}<tr><td colspan="{% if can_edit_dashboard_records %}6{% else %}5{% endif %}" class="empty">No shops registered.</td></tr>{% endfor %}</tbody>
   </table></div>
 </div>
 {% endblock %}

@@ -21,6 +21,12 @@ class Config:
     UPLOAD_FOLDER = env("UPLOAD_FOLDER", "app/static/uploads")
     MAX_CONTENT_LENGTH = int(env("MAX_CONTENT_LENGTH", "10485760"))
     MIN_PASSWORD_LENGTH = int(env("MIN_PASSWORD_LENGTH", "8"))
+    # A Fernet key generated with cryptography. CCTV secrets are not saved unless configured.
+    CCTV_ENCRYPTION_KEY = env("CCTV_ENCRYPTION_KEY", "")
+    # MediaMTX is deliberately disabled until a server and cameras are installed.
+    MEDIAMTX_ENABLED = env("MEDIAMTX_ENABLED", "false").lower() == "true"
+    MEDIAMTX_API_URL = env("MEDIAMTX_API_URL", "")
+    MEDIAMTX_API_TOKEN = env("MEDIAMTX_API_TOKEN", "")
 
 
 class DevelopmentConfig(Config):

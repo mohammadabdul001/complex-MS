@@ -35,6 +35,7 @@ def create_app(config_name="default"):
     from app.routes.tenant import tenant_bp
     from app.routes.staff import staff_bp
     from app.routes.api import api_bp
+    from app.routes.cctv import cctv_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(manager_bp, url_prefix="/manager")
@@ -42,6 +43,7 @@ def create_app(config_name="default"):
     app.register_blueprint(tenant_bp, url_prefix="/tenant")
     app.register_blueprint(staff_bp, url_prefix="/staff")
     app.register_blueprint(api_bp, url_prefix="/api")
+    app.register_blueprint(cctv_bp)
 
     @app.route("/")
     def index():
@@ -62,4 +64,5 @@ def create_app(config_name="default"):
     return app
 
 if __name__ == "__main__":
-    create_app().run(host="127.0.0.1", port=5000, debug=True)
+    # Third-party package mtimes can trigger Werkzeug's watcher and interrupt local requests.
+    create_app().run(host="127.0.0.1", port=5000, debug=True, use_reloader=False)

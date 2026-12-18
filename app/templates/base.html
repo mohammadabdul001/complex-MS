@@ -53,6 +53,7 @@
       ("users","User Management","shield-user","/manager/users"),
       ("permissions","Permission Settings","sliders","/manager/permissions"),
       ("audit-logs","Audit Logs","clipboard-list","/manager/audit-logs"),
+      ("cctv","CCTV Management","video","/cctv"),
     ] %}
     {% for key,label,icon,path in nav %}
       {% set show = False %}
@@ -60,7 +61,7 @@
         {% set show = key not in ("my-shop","my-lease","my-rent-invoices","my-bills","maintenance-requests","tenant-expenses","notifications","staff-attendance","staff-maintenance","staff-salary-invoices","staff-accounting") %}
         {% set manager_permissions = {"rent":"RENT_INVOICES", "leases":"LEASE_AGREEMENTS", "payments":"COLLECT_RENT", "payment-history":"PAYMENT_HISTORY", "expenses":"EXPENSES", "expense-approval":"APPROVE_EXPENSES", "payroll":"PAYROLL", "attendance":"MARK_ATTENDANCE", "maintenance":"MAINTENANCE", "accounting":"ACCOUNTING", "reports":"VIEW_FINANCIAL_REPORTS", "distributions":"VIEW_OWNER_DISTRIBUTIONS", "users":"USER_ACCESS", "permissions":"USER_ACCESS", "audit-logs":"AUDIT_LOGS"} %}
         {% if key in manager_permissions %}{% set show = has_permission(current_user, manager_permissions[key]) %}{% endif %}
-      {% elif role == "OWNER" and key in ("dashboard","shops","owners","tenants","staff","rent","leases","payment-history","expenses","expense-approval","payroll","attendance","maintenance","accounting","reports","distributions") %}
+      {% elif role == "OWNER" and key in ("dashboard","shops","owners","tenants","staff","rent","leases","payment-history","expenses","expense-approval","payroll","attendance","maintenance","accounting","reports","distributions","cctv") %}
         {% set show = True %}
       {% elif role == "TENANT" %}
         {% if key == "dashboard" or key == "notifications" %}{% set show = True %}

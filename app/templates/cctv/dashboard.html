@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}CCTV Dashboard{% endblock %}
+{% block page_title %}CCTV Management{% endblock %}
+{% block body %}
+<div class="toolbar">
+  <div><p style="color:var(--muted)">Inventory and setup workspace. No cameras are connected and no live video is available.</p></div>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+    <a class="btn" href="{{ url_for('cctv.camera_add') }}">Register camera</a>
+    <a class="btn btn-outline" href="{{ url_for('cctv.device_add') }}">Register NVR/DVR</a>
+  </div>
+</div>
+<div class="grid" style="margin:1rem 0">
+  <div class="stat"><div><div class="v">{{ stats.cameras }}</div><div class="l">Registered cameras</div></div><div class="i">📷</div></div>
+  <div class="stat"><div><div class="v">{{ stats.groups }}</div><div class="l">Camera groups</div></div><div class="i">▦</div></div>
+  <div class="stat"><div><div class="v">{{ stats.devices }}</div><div class="l">NVR/DVR devices</div></div><div class="i">▣</div></div>
+  <div class="stat"><div><div class="v">NOT CONFIGURED</div><div class="l">Camera status</div></div><div class="i">○</div></div>
+</div>
+<div class="grid">
+  <section class="card"><h3>Camera setup</h3><p style="color:var(--muted);margin:.5rem 0 1rem">Add inventory details, assign a floor and group, and optionally associate a recorder. Connection secrets are encrypted before storage.</p><a href="{{ url_for('cctv.cameras') }}">View cameras →</a></section>
+  <section class="card"><h3>Floor and group organization</h3><p style="color:var(--muted);margin:.5rem 0 1rem">Create groups such as entrances, parking, or a floor. Camera status remains NOT CONFIGURED until future hardware integration.</p><a href="{{ url_for('cctv.groups') }}">Manage groups →</a></section>
+  <section class="card"><h3>Recorder devices</h3><p style="color:var(--muted);margin:.5rem 0 1rem">Keep NVR/DVR model, serial number, floor, and channel capacity in the inventory.</p><a href="{{ url_for('cctv.devices') }}">View NVR/DVR devices →</a></section>
+  <section class="card"><h3>MediaMTX integration</h3><p style="color:var(--muted);margin:.5rem 0 1rem">The backend has a disabled provider boundary for a future private server connection. No feeds or stream links are generated.</p><span class="badge badge-warn">NOT CONFIGURED</span></section>
+</div>
+<section class="card" style="margin-top:1rem">
+  <h3>Camera count by floor</h3>
+  {% if floors %}<div class="table-wrap"><table><thead><tr><th>Floor</th><th>Cameras</th><th>Status</th></tr></thead><tbody>{% for row in floors %}<tr><td>{{ row.floor }}</td><td>{{ row.camera_count }}</td><td><span class="badge badge-warn">NOT CONFIGURED</span></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<p class="empty">No cameras have been registered.</p>{% endif %}
+</section>
+<section class="card" style="margin-top:1rem">
+  <h3>Recent CCTV audit activity</h3>
+  {% if recent %}<div class="table-wrap"><table><thead><tr><th>Action</th><th>User</th><th>Date</th></tr></thead><tbody>{% for row in recent %}<tr><td>{{ row.action }}</td><td>{{ row.full_name or 'Former user' }}</td><td>{{ row.created_at }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p class="empty">No CCTV audit activity yet.</p>{% endif %}
+  <a href="{{ url_for('cctv.audit_logs') }}">View CCTV audit log →</a>
+</section>
+{% endblock %}

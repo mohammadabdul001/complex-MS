@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if camera else 'Register' }} Camera{% endblock %}{% block page_title %}{{ 'Edit Camera' if camera else 'Register Camera' }}{% endblock %}
+{% block body %}
+<form method="post" class="card">
+  <p style="color:var(--muted);margin-bottom:1rem">This form records setup details only. Status stays NOT CONFIGURED; no video is shown.</p>
+  <div class="form-grid">
+    <div class="field"><label for="name">Camera name *</label><input id="name" name="name" required maxlength="255" value="{{ camera.name if camera else '' }}"></div>
+    <div class="field"><label for="floor">Floor *</label><input id="floor" name="floor" required maxlength="50" placeholder="Ground floor" value="{{ camera.floor if camera else '' }}"></div>
+    <div class="field"><label for="location">Location</label><input id="location" name="location" maxlength="255" placeholder="North entrance" value="{{ camera.location if camera else '' }}"></div>
+    <div class="field"><label for="group_id">Camera group</label><select id="group_id" name="group_id"><option value="">No group</option>{% for group in groups %}<option value="{{ group.id }}" {% if camera and camera.group_id == group.id %}selected{% endif %}>{{ group.floor }} · {{ group.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="recorder_id">NVR/DVR</label><select id="recorder_id" name="recorder_id"><option value="">Not assigned</option>{% for recorder in recorders %}<option value="{{ recorder.id }}" {% if camera and camera.recorder_id == recorder.id %}selected{% endif %}>{{ recorder.name }} ({{ recorder.device_type }})</option>{% endfor %}</select></div>
+    <div class="field"><label for="channel_number">Recorder channel</label><input id="channel_number" name="channel_number" maxlength="20" value="{{ camera.channel_number if camera else '' }}"></div>
+    <div class="field"><label for="manufacturer">Manufacturer</label><input id="manufacturer" name="manufacturer" value="{{ camera.manufacturer if camera else '' }}"></div>
+    <div class="field"><label for="model">Model</label><input id="model" name="model" value="{{ camera.model if camera else '' }}"></div>
+  </div>
+  <details style="margin-top:1rem"><summary>Future connection settings (optional, encrypted)</summary>
+    <p style="color:var(--muted);margin:.5rem 0">These values are stored encrypted on the server. They are never loaded back into this page, logged, or used to create a stream.</p>
+    {% if camera %}<p style="color:var(--muted);margin-bottom:.75rem">Leave fields blank to keep saved values. To replace a value, enter the new value.</p>{% endif %}
+    <div class="form-grid">
+      <div class="field"><label for="connection_url">RTSP URL</label><input id="connection_url" name="connection_url" type="password" autocomplete="new-password" maxlength="2048" placeholder="{{ 'Saved — leave blank to keep' if camera else 'Enter only when you have the camera details' }}"></div>
+      <div class="field"><label for="connection_username">Camera username</label><input id="connection_username" name="connection_username" type="password" autocomplete="new-password" maxlength="255" placeholder="{{ 'Saved — leave blank to keep' if camera else '' }}"></div>
+      <div class="field"><label for="connection_password">Camera password</label><input id="connection_password" name="connection_password" type="password" autocomplete="new-password" maxlength="1024" placeholder="{{ 'Saved — leave blank to keep' if camera else '' }}"></div>
+    </div>
+  </details>
+  <div class="field" style="margin-top:1rem"><label for="notes">Notes</label><textarea id="notes" name="notes" rows="3" maxlength="2000">{{ camera.notes if camera else '' }}</textarea></div>
+  <div class="form-actions"><button class="btn" type="submit">Save camera</button><a class="btn btn-outline" href="{{ url_for('cctv.cameras') }}">Cancel</a></div>
+</form>
+{% endblock %}

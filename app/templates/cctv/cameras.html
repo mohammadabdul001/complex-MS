@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Cameras{% endblock %}{% block page_title %}Cameras{% endblock %}
+{% block body %}
+<div class="toolbar"><p style="color:var(--muted)">Camera inventory by floor and group. All cameras currently show NOT CONFIGURED.</p><a class="btn" href="{{ url_for('cctv.camera_add') }}">Register camera</a></div>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>Camera</th><th>Floor</th><th>Location</th><th>Group</th><th>Recorder / Channel</th><th>Model</th><th>Status</th><th></th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ row.name }}</td><td>{{ row.floor }}</td><td>{{ row.location or '—' }}</td><td>{{ row.group_name or '—' }}</td><td>{{ row.recorder_name or '—' }}{% if row.channel_number %} / {{ row.channel_number }}{% endif %}</td><td>{{ row.manufacturer or '' }} {{ row.model or '' }}</td><td><span class="badge badge-warn">NOT CONFIGURED</span></td><td><a class="btn btn-outline btn-sm" href="{{ url_for('cctv.camera_edit', camera_id=row.id) }}">Edit</a></td></tr>
+{% else %}<tr><td colspan="8" class="empty">No cameras registered yet.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
